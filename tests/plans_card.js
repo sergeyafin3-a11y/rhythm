@@ -35,8 +35,8 @@ const rt = /function renderToday\(\)\{([\s\S]*?)\n\}/.exec(html);
 check(!!rt, 'renderToday not found');
 if(rt){
   const body = rt[1];
-  const iPlans = body.indexOf('tdPlansCard()'), iBar = body.indexOf('dayBar()'), iArc = body.indexOf('arcTodayCard()'), iWq = body.indexOf('wqTodayCard()');
-  check(iPlans >= 0 && iPlans < iBar && iPlans < iArc && iPlans < iWq, 'the plans card comes first on Today, above the day switcher, the Arc and the word test');
+  const iPlans = body.indexOf('tdPlansCard()'), iBar = body.indexOf('dayBar()'), iPlan = body.indexOf('planCard()'), iWq = body.indexOf('wqTodayCard()');
+  check(iPlans >= 0 && iPlans < iBar && iPlans < iPlan && iPlans < iWq, 'the plans card comes first on Today, above the day switcher, the planner and the word test');
   check(/selDay \? '' : tdPlansCard\(\)/.test(body), 'the plans card is only for today, not for a past day she is editing');
 }
 check(!/function tdTodayCard\(/.test(html) && html.indexOf('tdTodayCard') < 0, 'the old small to-do card is gone');
@@ -66,7 +66,7 @@ check(/\.plans-title em\{[^}]*color:var\(--ink-soft\)/.test(html), 'the overdue 
 check(/\.plans-time\{[^}]*color:var\(--ink\)/.test(html), 'the time chip text is readable in every theme');
 check(/\.plans-day \+ \.plans-row\{[^}]*border-top:0/.test(html) && !/\.plans-row:first-of-type/.test(html), 'the first row under each heading has no line above it');
 check(/\.wq-card\.en-card\{[^}]*padding-top:\s*20px/.test(html), 'English session cards have no extra band padding in Doodle');
-check(/\.arc-card\{[^}]*repeating-linear-gradient\(90deg[^}]*repeating-linear-gradient\(0deg/.test(html), 'the Arc band is a real gingham: vertical and horizontal stripes');
+check(/\.y27-card\{[^}]*repeating-linear-gradient\(90deg[^}]*repeating-linear-gradient\(0deg/.test(html), 'the planner band is a real gingham: vertical and horizontal stripes');
 
 if(fails.length) throw new Error('FAIL:\n  ' + fails.filter(Boolean).join('\n  '));
 console.log('OK: the plans card');

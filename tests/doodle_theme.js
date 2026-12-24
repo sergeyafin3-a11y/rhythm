@@ -58,7 +58,7 @@ check(!!cssM, 'the doodle styles are not fenced by /* doodle:css */ … /* doodl
 if(cssM){
   const css = cssM[1];
   check(/repeating-linear-gradient\(0deg,\s*var\(--stripe-a\)[^;]*var\(--stripe-b\)/.test(css), 'the page background is horizontal stripes in the two stripe colours');
-  check(/\.arc-card\{[^}]*linear-gradient\([^}]*linear-gradient\(/.test(css), 'the Winter Arc card has a gingham check');
+  check(/\.y27-card\{[^}]*linear-gradient\([^}]*linear-gradient\(/.test(css), 'the planner card has a gingham check');
   check(/\.habit\.done[^{]*\{[^}]*\}/.test(css) && /line-through/.test(css), 'a done habit is crossed out with a wavy line');
   check(/\.btn:not\(\.btn-danger\)\{[^}]*box-shadow:[^}]*0 \dpx 0/.test(css), 'the primary button is a sticker with a hard shadow');
   check(/\.eyebrow\{[^}]*text-transform:\s*none/.test(css), 'small caps captions become friendly handwriting');
@@ -130,14 +130,14 @@ if(v['stripe-a'] && v['stripe-b']){
 }
 if(cssM){
   const css9 = cssM[1].replace(/\/\*[\s\S]*?\*\//g, '');
-  ['arc-card', 'wq-card', 'plans'].forEach(function(c){
+  ['y27-card', 'wq-card', 'plans'].forEach(function(c){
     const r = new RegExp('\\[data-skin="doodle"\\] \\.' + c + '\\{([^}]*)\\}').exec(css9);
     check(!!r && /background-repeat:\s*no-repeat/.test(r[1]), c + ' keeps its pattern as a band, not behind the text');
     const sz = r && /background-size:\s*100% (\d+)px/.exec(r[1]);
     check(!!sz && +sz[1] <= 16, c + ' pattern band is at most 16px high');
     check(!!r && /padding-top:\s*(2\d|3\d)px/.test(r[1]), c + ' leaves room under the band for its first line');
   });
-  const h3 = /\.wq-card h3, \[data-skin="doodle"\] \.arc-card h3\{[^}]*font-size:\s*(\d+)px/.exec(css9);
+  const h3 = /\.wq-card h3, \[data-skin="doodle"\] \.y27-card h3\{[^}]*font-size:\s*(\d+)px/.exec(css9);
   check(!!h3 && +h3[1] <= 24, 'card headings are at most 24px, not shouting');
   check(/\.decor\{[^}]*opacity:\s*0?\.([0-5]\d?)/.test(css9), 'the header stickers are softened (opacity at most .59)');
   check(!/\.top h1\{[^}]*text-shadow/.test(css9), 'no coloured shadow behind the greeting');
