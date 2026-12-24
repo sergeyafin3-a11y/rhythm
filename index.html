@@ -971,7 +971,7 @@ button.tk-chip.on{ background:var(--accent); border-color:var(--accent); color:v
 .tk-take audio{ width:100%; height:38px; }
 .lv{ display:inline-block; flex:none; padding:2px 7px; border-radius:999px; font-size:10.5px; font-weight:800; letter-spacing:.04em; line-height:1.5; }
 .lv-B1{ background:rgba(47,122,85,.15); color:var(--ok); }
-.lv-B2{ background:rgba(217,142,60,.2); color:#9A5E1C; }
+.lv-B2{ background:rgba(217,142,60,.2); color:color-mix(in srgb, #D98E3C 55%, var(--ink)); }
 .lv-C1{ background:var(--accent-soft); color:var(--accent); }
 .tk-legend{ display:flex; align-items:center; gap:6px; margin:22px 2px 9px; font-size:12px; color:var(--ink-mute); }
 .tk-model{ padding:16px; border-radius:var(--radius-lg); background:var(--surface); border:var(--border-w) solid var(--line); box-shadow:var(--shadow); }
@@ -1583,6 +1583,7 @@ html[data-skin="bloom"]::before{ content:''; position:fixed; inset:0; z-index:-1
 [data-skin="bloom"] .lvl-bar i, [data-skin="bloom"] .pbar i{ background:linear-gradient(90deg, #6E92E8, #E0638F); }
 [data-skin="bloom"] .sheet{ background:var(--surface); }
 /* bloom:end */
+.gym-minus:disabled{ opacity:.3; }
 </style>
 </head>
 <body>
@@ -3792,7 +3793,7 @@ function gymCard(){
   const k = today(), days = state.gym || (state.gym = {}), here = gymDay(days, k);
   return '<section class="gym-card"><div class="gym-num"><b class="num">'+gymYear(days, k.slice(0, 4))+'</b><span>workouts in '+k.slice(0, 4)+'</span></div>'+
     '<div class="gym-side"><p>'+(selDay ? 'That day' : 'Today')+': <b>'+here+'</b> · week '+gymWeek(days, k)+' · month '+gymMonth(days, k.slice(0, 7))+'</p>'+
-    '<div class="gym-btns">'+(here ? '<button class="btn btn-sm gym-minus" data-act="gym-sub" aria-label="Remove one workout">−</button>' : '')+
+    '<div class="gym-btns">'+'<button class="btn btn-sm gym-minus" data-act="gym-sub" aria-label="Remove one workout"'+(here ? '' : ' disabled')+'>−</button>'+
     '<button class="btn btn-primary gym-plus" data-act="gym-add">+ Workout</button></div></div></section>';
 }
 /* one habit on the Today list; a habit with chosen days says which */
