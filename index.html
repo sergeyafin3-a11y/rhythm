@@ -971,7 +971,7 @@ button.tk-chip.on{ background:var(--accent); border-color:var(--accent); color:v
 .tk-take audio{ width:100%; height:38px; }
 .lv{ display:inline-block; flex:none; padding:2px 7px; border-radius:999px; font-size:10.5px; font-weight:800; letter-spacing:.04em; line-height:1.5; }
 .lv-B1{ background:rgba(47,122,85,.15); color:var(--ok); }
-.lv-B2{ background:rgba(217,142,60,.2); color:#9A5E1C; }
+.lv-B2{ background:rgba(217,142,60,.2); color:color-mix(in srgb, #D98E3C 55%, var(--ink)); }
 .lv-C1{ background:var(--accent-soft); color:var(--accent); }
 .tk-legend{ display:flex; align-items:center; gap:6px; margin:22px 2px 9px; font-size:12px; color:var(--ink-mute); }
 .tk-model{ padding:16px; border-radius:var(--radius-lg); background:var(--surface); border:var(--border-w) solid var(--line); box-shadow:var(--shadow); }
@@ -1430,6 +1430,7 @@ ul.crs-ex{ padding-left:20px; margin:10px 0 0; }
 .crs-ta, .qz-in{ width:100%; padding:12px 14px; font:inherit; font-size:16.5px; line-height:1.45; color:var(--ink); background:var(--surface); border:var(--border-w) solid var(--line); border-radius:var(--radius); }
 .crs-ta:focus, .qz-in:focus{ outline:2px solid var(--accent); outline-offset:-1px; }
 .qz-in{ display:inline-block; width:9em; max-width:100%; padding:6px 10px; margin:0 4px; }
+#wqIn, #wgIn{ display:block; width:100%; margin:0; }
 .qz-ans{ margin:0 4px; text-decoration:underline; }
 .qz-ans.ok{ color:var(--ok); }
 .qz-ans.no{ color:var(--bad); }
@@ -1596,6 +1597,7 @@ html[data-skin="bloom"]::before{ content:''; position:fixed; inset:0; z-index:-1
 [data-skin="bloom"] .lvl-bar i, [data-skin="bloom"] .pbar i{ background:linear-gradient(90deg, #6E92E8, #E0638F); }
 [data-skin="bloom"] .sheet{ background:var(--surface); }
 /* bloom:end */
+.gym-minus:disabled{ opacity:.3; }
 </style>
 </head>
 <body>
@@ -2651,7 +2653,7 @@ function wqAsk(kind, w, pool, rnd){
   const choose = function(right, val){
     const wrong = [], seen = {};
     seen[right.toLowerCase()] = true;
-    others.forEach(function(x){ const t = val(x); if(wrong.length < 3 && !seen[t.toLowerCase()]){ seen[t.toLowerCase()] = true; wrong.push(t); } });
+    others.forEach(function(x){ if(val === termOf && wqMeaning(x).toLowerCase() === meaning.toLowerCase()) return; const t = val(x); if(wrong.length < 3 && !seen[t.toLowerCase()]){ seen[t.toLowerCase()] = true; wrong.push(t); } });
     return wrong.length < 2 ? null : wqShuffle([{t:right, ok:true}].concat(wrong.map(function(t){ return {t:t, ok:false}; })), rnd);
   };
   const termOf = function(x){ return String(x.term).trim(); };
@@ -2664,7 +2666,7 @@ function wqAsk(kind, w, pool, rnd){
     const gap = wqBlank(w.ctx, w.term), options = gap && choose(term, termOf);
     return options ? {wid:w.id, kind:kind, prompt:gap, hint:meaning, answer:term, options:options} : null;
   }
-  if(kind === 'type') return {wid:w.id, kind:kind, prompt:meaning, hint:'', answer:term};
+  if(kind === 'type') return /[a-z]/i.test(term) ? {wid:w.id, kind:kind, prompt:meaning, hint:'', answer:term} : null;
   if(!otherMeaning.length) return null;
   if(kind === 'tf'){
     const truth = rnd() < 0.5, pair = truth ? meaning : otherMeaning[Math.floor(rnd() * otherMeaning.length)];
@@ -2722,7 +2724,8 @@ function wgExpand(s){
 }
 function wgBare(s){ return s.replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
 function wgForms(x, typed){
-  const raw = String(x == null ? '' : x).toLowerCase().replace(/[‘’]/g, "'");
+  const raw = String(x == null ? '' : x).toLowerCase().replace(/[‘’]/g, "'").normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/\b(somebody|sb)\b/g, 'someone').replace(/\bsth\b/g, 'something');
   const alt = [];
   [raw.replace(/\([^)]*\)/g, ' '), raw.replace(/[()]/g, ' ')].forEach(function(v){
     if(/\S\s*\/\s*\S/.test(v)) alt.push(v.replace(/(\S+)\s*\/\s*(\S+)/g, '$1'), v.replace(/(\S+)\s*\/\s*(\S+)/g, '$2'));
@@ -2853,7 +2856,7 @@ function wqTodayCard(){
       '<p class="wq-score">✓ Today: '+day.right+' of '+day.n+'</p></span>'+
       '<span style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" data-act="wg-hub">Word games</button><button class="btn btn-ghost btn-sm" data-act="wq-start">Another round</button></span></div></section>';
   }
-  return '<section class="wq-card"><p class="eyebrow">📚 Word test</p><h3>'+WQ_LEN+' questions, about four minutes</h3>'+
+  return '<section class="wq-card"><p class="eyebrow">📚 Word test</p><h3>Up to '+WQ_LEN+' questions, about four minutes</h3>'+
     '<p class="fd-sub">From the '+have+' words you saved. The ones you know least come first.</p>'+
     '<button class="btn btn-primary btn-full" data-act="wq-start">Start</button>'+
     '<button class="btn btn-ghost btn-full" data-act="wg-hub" style="margin-top:8px">More ways to learn them: word games →</button></section>';
@@ -4113,7 +4116,7 @@ function gymCard(){
   const k = today(), days = state.gym || (state.gym = {}), here = gymDay(days, k);
   return '<section class="gym-card"><div class="gym-num"><b class="num">'+gymYear(days, k.slice(0, 4))+'</b><span>workouts in '+k.slice(0, 4)+'</span></div>'+
     '<div class="gym-side"><p>'+(selDay ? 'That day' : 'Today')+': <b>'+here+'</b> · week '+gymWeek(days, k)+' · month '+gymMonth(days, k.slice(0, 7))+'</p>'+
-    '<div class="gym-btns">'+(here ? '<button class="btn btn-sm gym-minus" data-act="gym-sub" aria-label="Remove one workout">−</button>' : '')+
+    '<div class="gym-btns">'+'<button class="btn btn-sm gym-minus" data-act="gym-sub" aria-label="Remove one workout"'+(here ? '' : ' disabled')+'>−</button>'+
     '<button class="btn btn-primary gym-plus" data-act="gym-add">+ Workout</button></div></div></section>';
 }
 /* one habit on the Today list; a habit with chosen days says which */
@@ -6088,7 +6091,7 @@ document.addEventListener('click', function(e){
 
 $('#openSettings').addEventListener('click', sheetSettings);
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click', function(){
-  if(t.dataset.tab === 'today') todayView = 'main';
+  if(t.dataset.tab === 'today') todayView = wq && !wq.finished ? 'wq' : 'main';
   if(t.dataset.tab === 'english' && tab === 'english'){ openPack = null; }
   go(t.dataset.tab);
 }));
