@@ -26,5 +26,12 @@ check(/gymCard\(\)/.test(rt) && rt.indexOf('gymCard()') < rt.indexOf('wqTodayCar
 check(!/selDay \? '' : gymCard/.test(rt), 'a past day can get its workout added');
 check(/act==='gym-add'/.test(html) && /act==='gym-sub'/.test(html), 'plus and minus are handled');
 check(/state\.gym/.test(html) && /gymAdd\(state\.gym, today\(\), 1\)/.test(html), 'a tap counts for the chosen day');
+// after «Start over» or restoring an older backup there is no state.gym yet: the card must still draw
+const card = (/function gymCard\(\)\{[\s\S]*?\n\}/.exec(html) || [''])[0];
+if(m && card){
+  const run = new Function('state', 'today', 'selDay', m[1] + card + '; return gymCard();');
+  let out = ''; try{ out = run({}, function(){ return '2027-01-04'; }, null); }catch(e){ out = 'threw ' + e; }
+  check(/workouts in 2027/.test(out), 'the card draws without saved workouts: ' + out.slice(0, 80));
+} else check(false, 'gymCard not found');
 if(fails.length) throw new Error('FAIL:\n  ' + fails.join('\n  '));
 console.log('OK: the workout counter');
