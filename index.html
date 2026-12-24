@@ -1098,6 +1098,15 @@ button.tk-chip.on{ background:var(--accent); border-color:var(--accent); color:v
 .wg-tiles{ display:flex; flex-wrap:wrap; gap:8px; }
 .wg-chip{ padding:10px 14px; border-radius:999px; background:var(--surface); border:var(--border-w) solid var(--line); font-weight:700; font-size:15px; }
 .wg-listen{ display:flex; gap:8px; margin:6px 0 4px; }
+.fc-label{ display:block; }
+.fc-chips{ justify-content:center; margin:12px 0 4px; }
+.fc-chips .tk-chip{ padding:10px 16px; font-size:15px; }
+.fc-what{ margin:0 0 6px; text-align:center; font-size:22px; font-weight:800; line-height:1.3; overflow-wrap:anywhere; }
+.fc-how{ margin-top:16px; }
+.fc-list{ list-style:none; margin:6px 0 0; padding:0; }
+.fc-list li{ display:flex; justify-content:space-between; gap:12px; padding:9px 2px; border-bottom:1px solid var(--line); font-size:14px; }
+.fc-list span{ min-width:0; overflow-wrap:anywhere; }
+.fc-list small{ flex:none; color:var(--ink-mute); }
 .mb-card{ margin-bottom:20px; padding:16px; border-radius:var(--radius-lg); background:linear-gradient(160deg, color-mix(in srgb, var(--gold) 22%, var(--surface)), var(--surface) 75%); border:var(--border-w) solid var(--gold); box-shadow:var(--shadow); }
 .mb-card h3{ margin:4px 0 6px; font-family:var(--font-display); font-weight:var(--display-weight); font-size:21px; line-height:1.25; }
 .mb-card .btn{ margin-top:12px; }
@@ -3653,6 +3662,115 @@ function plInput(el){
   }
 }
 
+/* ---------- Focus: one thing, a short clock, the phone somewhere else ----------
+   The run is kept by its start time, so it survives a locked screen or a closed app. */
+const FC_MINUTES = [10, 15, 25];
+const FC_STALE = 6 * 3600000;
+const FC_RING = 2 * Math.PI * 52;
+let fcMin = 10, fcDraft = '', fcNote = '', fcAt = 0, fcTimer = null;
+function fcState(){ if(!state.focus) state.focus = {run:null, day:'', list:[]}; return state.focus; }
+function fcEnd(run){ return run.end || run.start + run.min * 60000; }
+function fcPhase(run, now){
+  if(!run) return 'none';
+  if(now - fcEnd(run) > FC_STALE) return 'stale';
+  return now >= fcEnd(run) ? 'over' : 'running';
+}
+function fcCurrent(){
+  const f = fcState();
+  if(fcPhase(f.run, Date.now()) === 'stale'){ f.run = null; save(); }
+  return f.run;
+}
+function fcStop(){ clearInterval(fcTimer); fcTimer = null; }
+function fcType(v){ fcDraft = v; }
+function fcResume(){ if(fcCurrent()) todayView = 'focus'; }
+function focusCard(){
+  const phase = fcPhase(fcCurrent(), Date.now());
+  const note = phase === 'running' ? 'In progress' : phase === 'over' ? 'How did it go?' : 'One thing, phone away';
+  return '<button class="mb-done" data-act="fc-open"><span>🎯 Focus</span><small>'+note+' ›</small></button>';
+}
+function fcLeft(run){ return Math.max(0, Math.ceil((fcEnd(run) - Date.now()) / 1000)); }
+function fcOffset(run){ return (FC_RING * (1 - Math.min(1, fcLeft(run) / (run.min * 60)))).toFixed(1); }
+function fcWhat(what){ return '<p class="fc-what"'+plLang(what)+'>'+esc(what)+'</p>'; }
+function fcSetup(){
+  const f = fcState();
+  let h = (fcNote ? '<p class="mb-lead">'+fcNote+'</p>' : '')+
+    '<label class="mb-lead fc-label" for="fcWhat">What are you doing right now? Just one thing.</label>'+
+    '<input id="fcWhat" class="y27-text" type="text" maxlength="80" autocomplete="off" placeholder="Read one chapter" value="'+esc(fcDraft)+'">'+
+    '<div class="tk-chips fc-chips">'+FC_MINUTES.map(function(m){
+      return '<button class="tk-chip'+(m === fcMin ? ' on' : '')+'" data-act="fc-min" data-v="'+m+'">'+m+' min</button>';
+    }).join('')+'</div>'+
+    '<button class="btn btn-primary btn-full" data-act="fc-start">Start</button>'+
+    '<p class="mb-lead fc-how">Then put the phone in another room. Itching to check something? Write it on paper under “later” and go back to your one thing. For a sound at the end, set a timer in the Clock app too.</p>';
+  if(f.day === realToday() && f.list.length){
+    h += '<p class="eyebrow">Today</p><ul class="fc-list">'+f.list.map(function(x){
+      return '<li><span'+plLang(x.what)+'>'+(x.stayed ? '✓ ' : '↺ ')+esc(x.what)+'</span><small>'+x.min+' min · '+(x.stayed ? 'stayed' : 'drifted')+'</small></li>';
+    }).join('')+'</ul>';
+  }
+  return h;
+}
+function renderFocus(){
+  fcStop();
+  const run = fcCurrent(), phase = fcPhase(run, Date.now());
+  let h = backBtn('fc-close', 'Back to today')+'<h2 class="rec-title">Focus</h2>';
+  if(phase === 'running'){
+    h += '<p class="mb-lead">Only this:</p>'+fcWhat(run.what)+
+      '<div class="tk-timer"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/>'+
+      '<circle class="fg" id="fcRing" cx="60" cy="60" r="52" style="stroke-dasharray:'+FC_RING.toFixed(1)+';stroke-dashoffset:'+fcOffset(run)+'"/></svg>'+
+      '<b class="num" id="fcTime">'+mbClock(fcLeft(run))+'</b></div>'+
+      '<p class="mb-lead">Put the phone away now. Stray thoughts go on paper, under “later”.</p>'+
+      '<button class="btn btn-primary btn-full" data-act="fc-done">I am done early</button>'+
+      '<button class="btn btn-ghost btn-full" data-act="fc-cancel">Cancel</button>';
+  } else if(phase === 'over'){
+    h += '<p class="mb-big">Time ✨</p>'+fcWhat(run.what)+'<p class="mb-lead">Did you stay with it?</p>'+
+      '<button class="btn btn-primary btn-full" data-act="fc-stayed">I stayed</button>'+
+      '<button class="btn btn-ghost btn-full" data-act="fc-drifted">I drifted</button>';
+  } else {
+    h += fcSetup();
+  }
+  view.innerHTML = '<div class="mb-screen">'+h+'</div>';
+  if(phase === 'running') fcTimer = setInterval(fcTick, 500);
+}
+function fcTick(){
+  if(todayView !== 'focus' || tab !== 'today') return fcStop();
+  const run = fcState().run;
+  /* the screen changes under the finger here: hold off taps for a moment */
+  if(fcPhase(run, Date.now()) !== 'running'){ fcAt = Date.now(); if(navigator.vibrate) try{ navigator.vibrate(200); }catch(e){} return renderFocus(); }
+  const el = document.getElementById('fcTime'), ring = document.getElementById('fcRing');
+  if(el) el.textContent = mbClock(fcLeft(run));
+  if(ring) ring.style.strokeDashoffset = fcOffset(run);
+}
+function fcAct(act, btn){
+  if(act === 'fc-open' || act === 'fc-close'){
+    fcStop(); fcNote = ''; todayView = act === 'fc-open' ? 'focus' : 'main'; window.scrollTo(0, 0); return renderToday();
+  }
+  if(act === 'fc-min'){ fcMin = Number(btn.getAttribute('data-v')); return renderFocus(); }
+  const f = fcState(), now = Date.now(), run = f.run;
+  if(act === 'fc-start'){
+    const what = fcDraft.trim();
+    if(run) return;
+    if(!what){ toast('Write the one thing first'); return; }
+    f.run = {what:what, min:fcMin, start:now}; fcDraft = ''; fcNote = ''; fcAt = now;
+    save(); window.scrollTo(0, 0); return renderFocus();
+  }
+  if(!run || now - fcAt < 500) return;
+  if(act === 'fc-done'){
+    if(fcPhase(run, now) === 'running') run.end = now;
+  } else if(act === 'fc-cancel'){
+    fcDraft = run.what; f.run = null;
+  } else {
+    const stayed = act === 'fc-stayed', key = realToday();
+    if(f.day !== key){ f.day = key; f.list = []; }
+    f.list.push({what:run.what, min:Math.max(1, Math.round((Math.min(fcEnd(run), now) - run.start) / 60000)), stayed:stayed});
+    f.run = null;
+    fcNote = stayed ? 'Nice. Stand up, take a breath, then pick the next thing.' : 'That happens, and noticing it counts. 10 minutes is picked for the next one.';
+    if(!stayed) fcMin = 10;
+    save(); window.scrollTo(0, 0); renderFocus();
+    if(stayed) fireworks({veil:0.2, duration:90, bursts:[{x:innerWidth * 0.5, y:innerHeight * 0.4, count:130, power:1.6, at:1}]});
+    return;
+  }
+  fcAt = now; save(); renderFocus();
+}
+
 /* ---------- Morning boost: a few minutes to wake the head up instead of scrolling ----------
    Breathe, play with the brain, get up, speak for a minute, read something kind, pick one good thing. */
 /* morning:pure */
@@ -4434,9 +4552,11 @@ function renderToday(){
   if(todayView === 'plan') return renderPlan();
   if(todayView === 'week') return renderWeek();
   if(todayView === 'morning') return renderMorning();
+  if(todayView === 'focus') return renderFocus();
   let html = selDay ? '' : tdPlansCard();
   html += dayBar();
   html += selDay ? '' : morningCard();
+  html += selDay ? '' : focusCard();
   html += gymCard();
   html += selDay ? '' : planCard();
   html += selDay ? '' : wqTodayCard();
@@ -6287,6 +6407,7 @@ document.addEventListener('click', function(e){
   else if(/^pl-/.test(act)) plAct(act, btn);
   else if(/^ie-/.test(act)) ieAct(act, btn);
   else if(/^mb-/.test(act)) mbAct(act, btn);
+  else if(/^fc-/.test(act)) fcAct(act, btn);
   else if(act==='yg-done'){
     const h = wkHabit();
     if(!h) return;
@@ -6523,6 +6644,7 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click', functio
 document.addEventListener('input', function(e){
   if(e.target && e.target.id === 'libSearch'){ libQuery = e.target.value; paintLibList(); }
   if(e.target && e.target.id === 'tdQuick'){ todoDraft = e.target.value; }
+  if(e.target && e.target.id === 'fcWhat') fcType(e.target.value);
   if(e.target && e.target.id === 'wqIn' && wq) wq.draft = e.target.value;
   if(e.target && e.target.id === 'mbGood' && mb) mb.good = e.target.value;
   if(e.target && e.target.hasAttribute && (e.target.hasAttribute('data-pl-week') || e.target.hasAttribute('data-pl-note') || e.target.hasAttribute('data-pl-wheel') || e.target.hasAttribute('data-pl-draft'))) plInput(e.target);
@@ -7087,6 +7209,7 @@ function paintTabDots(){
 function go(t){
   engLeave();
   mbStop();
+  fcStop();
   if(t === 'todo'){ tdSel = null; tdMon = null; }
   if(selDay){ selDay = null; paintHeader(); }
   tab = t;
@@ -7116,7 +7239,7 @@ function start(){
   applyFont(state.font || 'auto');
   $('#onboard').classList.add('hidden');
   $('#main').classList.remove('hidden');
-  paintHeader(); save(); render();
+  paintHeader(); fcResume(); save(); render();
 }
 
 if(state.skin){ start(); }

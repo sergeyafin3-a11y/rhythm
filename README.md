@@ -75,6 +75,12 @@ A card at the top of *Today* until it is done: about seven minutes on the phone 
 (long exhale), a different brain game each day, getting up (curtains, water), one minute of speaking aloud on a question, a short kind
 affirmation and one good thing to look forward to. No scores are kept and there is no voice.
 
+## Focus
+
+A row near the top of *Today*. Write the one thing you are doing, pick 10, 15 or 25 minutes, put the phone away. The run is kept by
+its start time, so a locked screen or a closed app loses nothing; a web app cannot ring while the screen is off. At the end say whether
+you stayed or drifted; today’s runs are listed under the form. No scores, no streaks.
+
 ## My 2027 (the planner)
 
 A card near the top of *Today* shows the next small step and opens the planner: **Now** (next steps and three things for the week),
