@@ -3650,19 +3650,19 @@ const MB_MOVES = [
   ['Get out of bed', 'Turn on the brightest light or open the curtains', 'Rise on your toes fifteen times', 'Drink a glass of water'],
   ['Stand up and reach for the ceiling', 'Bend forward and let your head hang, five breaths', 'Wash your face with cool water', 'Drink a glass of water'],
   ['Make the bed, the whole thing', 'Open the curtains', 'Ten slow squats', 'Drink a glass of water'],
-  ['Stand up', 'Put on one song in your head and dance for thirty seconds', 'Open the curtains', 'Drink a glass of water']
+  ['Stand up', 'Play a song in your head and dance for thirty seconds', 'Open the curtains', 'Drink a glass of water']
 ];
 const MB_TALK = [
   'Какой сегодня день ты хочешь прожить и почему?', 'Что ты недавно поняла о себе?', 'Опиши своё идеальное утро.', 'За что ты благодарна своему телу?',
   'Какое место на земле ты хочешь увидеть и почему именно его?', 'Что ты умеешь делать хорошо? Приведи пример.', 'Расскажи о человеке, который тебя вдохновляет.',
   'Что бы ты посоветовала себе год назад?', 'Какой фильм или сериал тебе запомнился и чем?', 'Что такое для тебя уютный дом?',
-  'Какую привычку ты хочешь и что она тебе даст?', 'Объясни, как приготовить твоё любимое блюдо.', 'Что тебя сейчас радует в твоей жизни?',
+  'Какую привычку ты хочешь завести и что она тебе даст?', 'Объясни, как приготовить твоё любимое блюдо.', 'Что тебя сейчас радует в твоей жизни?',
   'Как ты отдыхаешь так, что действительно отдыхаешь?', 'Расскажи об одной поездке: где, что было, что запомнилось.', 'Что ты хочешь уметь через год и зачем?',
   'Какой вопрос ты бы задала очень мудрому человеку?', 'Что для тебя значит «достаточно хорошо»?', 'Расскажи о своей работе так, чтобы понял ребёнок.',
   'Что ты ценишь в дружбе? Почему?', 'Какое решение ты приняла и гордишься им?', 'Если бы сегодня был свободный день без дел, что бы ты делала?',
   'Какая мелочь вчера была приятной?', 'Что ты думаешь о ранних подъёмах? За и против.', 'Опиши комнату, в которой ты сейчас, пятью точными словами и объясни их.',
   'Убеди собеседника попробовать то, что любишь ты.', 'Чему тебя научила последняя трудность?', 'Какую книгу ты читаешь или хочешь прочитать и почему?',
-  'Что бы ты изменила в своём городе?', 'Расскажи, как прошла вчерашняя неделя: начало, середина, конец.', 'Что значит для тебя чувствовать себя красивой?',
+  'Что бы ты изменила в своём городе?', 'Расскажи, как прошла прошлая неделя: начало, середина, конец.', 'Что значит для тебя чувствовать себя красивой?',
   'Чего ты ждёшь от этого месяца?'
 ];
 const MB_AFFIRM = [
@@ -3672,7 +3672,7 @@ const MB_AFFIRM = [
   'Я умею учиться. То, что сегодня выходит с трудом, через месяц станет обычным.',
   'Я разговариваю с собой так, как разговаривала бы с подругой: честно и тепло.',
   'Пауза — это не провал. Я отдыхаю, потому что мне это нужно, а не потому что «сдалась».',
-  'Я могу волноваться и всё равно делать. Смелость — это именно так.',
+  'Я могу волноваться и всё равно делать. Это и есть смелость.',
   'Моё тело делает для меня огромную работу. Сегодня я отвечу ему водой, едой и движением.',
   'Я не обязана нравиться всем. Достаточно быть доброй и верной себе.',
   'Мои желания важны. Я могу называть их вслух и планировать под них время.',
@@ -3693,7 +3693,7 @@ const MB_AFFIRM = [
   'У меня хватит сил на сегодня. На всю жизнь сразу они и не нужны.',
   'Мне интересно жить свою жизнь: в ней есть что открыть.',
   'Я отношусь к своим целям как к подарку себе, а не как к экзамену.',
-  'Моё настроение — это погода. Я могу выйти в день и в пасмурную.',
+  'Моё настроение — это погода. Выйти из дома можно и в пасмурную.',
   'Я нравлюсь себе чуть больше, когда держу маленькое обещание. Сегодняшнее я уже выполняю.',
   'Я на своём месте. И мне можно двигаться дальше в удобном темпе.',
   'Я достаточно хорошая, чтобы начать прямо сейчас, не дожидаясь «лучшей версии себя».',
@@ -3772,7 +3772,7 @@ function mbStart(){
 function mbGo(step){
   if(!mb) return;
   clearInterval(mbTimer); mbTimer = null;
-  mb.step = step; mb.t0 = Date.now(); mb.round = 0; mb.right = 0; mb.q = null; mb.picked = null; mb.mem = null; mb.names = 0; mb.speaking = 0;
+  mb.at = Date.now(); mb.step = step; mb.t0 = Date.now(); mb.round = 0; mb.right = 0; mb.q = null; mb.picked = null; mb.mem = null; mb.names = 0; mb.speaking = 0;
   window.scrollTo(0, 0); renderMorning();
 }
 function mbNext(){ return '<button class="btn btn-primary btn-full" data-act="mb-next">Next →</button>'; }
@@ -3851,6 +3851,7 @@ function mbTick(){
     if(orb) orb.className = phase;
     if(cue) cue.textContent = {in:'Breathe in', sip:'A little more', out:'Slowly out', rest:'Lovely'}[phase];
   }
+  if(!left && mb.step === 1){ const on = view.querySelector('.mb-screen [data-act="mb-next"]'); if(on){ on.textContent = 'Next →'; on.className = 'btn btn-primary btn-full'; } }
   if(!left){ clearInterval(mbTimer); mbTimer = null; if(navigator.vibrate) try{ navigator.vibrate(20); }catch(e){} }
 }
 function mbAct(act, btn){
@@ -3858,11 +3859,11 @@ function mbAct(act, btn){
   if(!mb) return;
   const v = btn.getAttribute('data-v');
   if(act === 'mb-close'){ mbStop(); todayView = 'main'; window.scrollTo(0, 0); renderToday(); }
-  else if(act === 'mb-next') mbGo(Math.min(mb.step + 1, MB_STEPS.length - 1));
+  else if(act === 'mb-next'){ if(Date.now() - (mb.at || 0) < 500) return; mbGo(Math.min(mb.step + 1, MB_STEPS.length - 1)); }
   else if(act === 'mb-pick'){ if(mb.picked !== null) return; mb.picked = mb.plan.game === 'colors' ? v : Number(v); if(mb.picked === mb.q.answer) mb.right++; renderMorning(); }
   else if(act === 'mb-more'){
     if(mb.mem){ if(mb.mem.typed.join('') === mb.mem.items.join('')) mb.right++; mb.mem = null; }
-    mb.round++; mb.q = null; mb.picked = null; renderMorning();
+    mb.at = Date.now(); mb.round++; mb.q = null; mb.picked = null; renderMorning();
   }
   else if(act === 'mb-pic'){ if(mb.mem && mb.mem.typed.length < mb.mem.items.length){ mb.mem.typed.push(v); renderMorning(); } }
   else if(act === 'mb-go'){ mb.speaking = Date.now(); renderMorning(); }
@@ -6378,6 +6379,7 @@ document.addEventListener('input', function(e){
   if(e.target && e.target.id === 'libSearch'){ libQuery = e.target.value; paintLibList(); }
   if(e.target && e.target.id === 'tdQuick'){ todoDraft = e.target.value; }
   if(e.target && e.target.id === 'wqIn' && wq) wq.draft = e.target.value;
+  if(e.target && e.target.id === 'mbGood' && mb) mb.good = e.target.value;
   if(e.target && e.target.hasAttribute && (e.target.hasAttribute('data-pl-week') || e.target.hasAttribute('data-pl-note') || e.target.hasAttribute('data-pl-wheel') || e.target.hasAttribute('data-pl-draft'))) plInput(e.target);
 });
 document.addEventListener('keydown', function(e){
