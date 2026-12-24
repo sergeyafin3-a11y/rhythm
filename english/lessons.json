@@ -240,11 +240,8 @@
                   "hint": "the improvers class"
                 },
                 {
-                  "s": "Start time: half past ___",
-                  "a": [
-                    "seven",
-                    "7"
-                  ],
+                  "s": "Start time: ___",
+                  "a": ["half past seven", "7.30", "7:30", "seven thirty", "half past 7", "19.30", "19:30", "7.30 pm"],
                   "hint": "listen for the correction"
                 },
                 {
@@ -401,7 +398,7 @@
                   "why": "Different words can still mean the same thing."
                 },
                 {
-                  "q": "In what order do these questions usually follow the text?",
+                  "q": "In what order do True / False / Not Given statements usually follow the text?",
                   "o": [
                     "The same order as the text",
                     "Reverse order",
@@ -496,14 +493,14 @@
                   "why": "They may compete with wild bees."
                 },
                 {
-                  "q": "Every conservation group is against urban hives.",
+                  "q": "Keeping honeybees is enough to protect insects that are in decline.",
                   "o": [
                     "True",
                     "False",
                     "Not Given"
                   ],
                   "a": 1,
-                  "why": "Some groups advise planting flowers: “some”, not every."
+                  "why": "The text says it “does little on its own” to protect them."
                 },
                 {
                   "q": "Beginners usually give up after the first year.",
@@ -721,7 +718,7 @@
                     "whereas",
                     "while",
                     "whilst"
-                  ],
+                  , "but"],
                   "hint": "contrast"
                 },
                 {
@@ -744,7 +741,7 @@
                     "stable",
                     "constant",
                     "steady"
-                  ],
+                  , "unchanged"],
                   "hint": "did not change"
                 }
               ]
@@ -755,7 +752,7 @@
               "prompt": "A graph shows the share of households in one country with internet access: 2005 — city 30%, village 8%; 2010 — city 55%, village 22%; 2015 — city 75%, village 48%; 2020 — city 90%, village 80%. Summarise the information and compare where relevant.",
               "hint": "Twenty minutes: paraphrase, overview, two paragraphs of details.",
               "min": 150,
-              "model": "The line graph compares the proportion of homes in cities and villages of one country that could use the internet between 2005 and 2020. Overall, access increased considerably in both areas. Although city households were ahead throughout the period, the gap between the two groups became much narrower by the end. In 2005, just under a third of urban homes, 30%, were connected, compared with only 8% of rural ones. Over the following five years the city figure rose sharply to 55%, while the village figure reached 22%. From 2010 onwards, growth in the countryside was especially rapid. The share of connected village households more than doubled to 48% by 2015 and then climbed to 80% in 2020. Urban access also continued to rise, but more slowly, from 75% to 90%. As a result, the difference between city and village homes, which had stood at 33 percentage points in 2010, fell to only 10 points at the end of the period.",
+              "model": "The line graph compares the proportion of homes in cities and villages of one country that could use the internet between 2005 and 2020. Overall, access increased considerably in both areas. Although city households were ahead throughout the period, the gap between the two groups became much narrower by the end. In 2005, just under a third of urban homes, 30%, were connected, compared with only 8% of rural ones. Over the following five years the city figure rose sharply to 55%, while the village figure reached 22%. From 2010 onwards, growth in the countryside was especially rapid. The share of connected village households more than doubled to 48% by 2015 and then climbed to 80% in 2020. Between 2015 and 2020 urban access also rose, but more slowly, from 75% to 90%. As a result, the difference between city and village homes, which had stood at 33 percentage points in 2010, fell to only 10 points at the end of the period.",
               "checklist": [
                 "Is there an overview with no detailed numbers?",
                 "Did I paraphrase the task instead of copying it?",
@@ -960,7 +957,7 @@
                 "it depends on",
                 "once in a while"
               ],
-              "model": "I grew up in a medium-sized city on a river, and I am still keen on the old streets near the water. If I could change something, I would add more places to sit and meet, for instance small parks with benches. Whether it is a good place to live really, it depends on your age. I go back once in a while."
+              "model": "I grew up in a medium-sized city on a river, and I am still keen on the old streets near the water. If I could change something, I would add more places to sit and meet, for instance small parks with benches. Is it a good place to live? I would say it depends on your age. I go back once in a while."
             }
           ]
         }
@@ -1182,7 +1179,7 @@
                   "s": "The toilets are ___ to the greenhouse.",
                   "a": [
                     "adjacent"
-                  ],
+                  , "next", "close"],
                   "hint": "right next to"
                 }
               ]
@@ -1601,14 +1598,14 @@
                     "Although",
                     "While",
                     "Though"
-                  ],
+                  , "whilst", "even though"],
                   "hint": "contrast"
                 },
                 {
                   "s": "Fees rose; as a ___, fewer students applied.",
                   "a": [
                     "result"
-                  ],
+                  , "consequence"],
                   "hint": "consequence"
                 },
                 {
@@ -1631,7 +1628,7 @@
                   "s": "I agree to a large ___.",
                   "a": [
                     "extent"
-                  ],
+                  , "degree"],
                   "hint": "how much"
                 },
                 {
@@ -1780,7 +1777,7 @@
                   "why": "Details fill the time naturally."
                 },
                 {
-                  "q": "Must you cover every point on the card?",
+                  "q": "Should you try to cover the points on the card?",
                   "o": [
                     "Cover them, but spend longer where you have more to say",
                     "No, ignore the card",
@@ -1829,7 +1826,7 @@
                 "looking back",
                 "from then on"
               ],
-              "model": "I would like to talk about a small lake in the mountains. It all started when a friend suggested a day trip, and I almost said no because I had a lot of work. We drove for three hours and then walked up a narrow path. What struck me was the silence: there was no traffic and no music, only wind and water. We ate bread and cheese on a flat rock and did not look at our phones once. Looking back, it was the first time that year I had really rested. From then on I have tried to leave the city every few weeks. I would love to return in early autumn, when the trees change colour, and this time stay the night."
+              "model": "I would like to talk about a small lake in the mountains. It all started when a friend suggested a day trip, and I almost said no because I had a lot of work. We drove for three hours and then walked up a narrow path. What struck me was the silence: there was no traffic and no music, only wind and water. We ate bread and cheese on a flat rock and did not look at our phones once. Looking back, it was the first time that year I had really rested. From then on, I tried to leave the city every few weeks, and I still do. I would love to return in early autumn, when the trees change colour, and this time stay the night."
             },
             {
               "t": "speak",
@@ -2016,7 +2013,7 @@
                 "My main concern is time. Weighing bins every day for a month is a lot.",
                 "We could do one week instead, and compare two cafeterias.",
                 "That is feasible. Shall we interview the staff as well?",
-                "On second thoughts, they are too busy at lunch. A short online survey for students would be better.",
+                "Actually, they are too busy at lunch. A short online survey for students would be better.",
                 "Fine, a survey it is. I will write the questions, and you ask the manager for permission."
               ],
               "two": true
@@ -2401,7 +2398,7 @@
                   "why": "Big picture only."
                 },
                 {
-                  "q": "Which form is most common here?",
+                  "q": "Which verb form is most common when you describe a process?",
                   "o": [
                     "Present simple passive",
                     "Past continuous",
@@ -2519,7 +2516,7 @@
               "prompt": "A diagram shows how glass bottles are recycled: used bottles are collected from recycling points → taken to a plant → sorted by colour → washed → crushed into small pieces → melted in a furnace → shaped into new bottles → filled with drinks → delivered to shops. Summarise the process.",
               "hint": "Twenty minutes: paraphrase, overview, two paragraphs of stages.",
               "min": 150,
-              "model": "The diagram illustrates how used glass bottles are turned into new ones. Overall, the process consists of nine stages and forms a continuous cycle: it begins with the collection of empty bottles and ends with full ones arriving in shops, from where they can be recycled again. To begin with, bottles that people have thrown away are gathered from recycling points and transported to a processing plant. There they are sorted according to their colour, so that different kinds of glass are not mixed. After this, they are washed to remove any dirt, labels or remains of drink. In the next stage, the clean bottles are crushed into small pieces, which are subsequently placed in a furnace and melted at a high temperature. Once the glass has become liquid, it is shaped into new bottles. These are then filled with drinks. Finally, the finished product is delivered to shops, where customers can buy it, and the empty containers may later return to the start of the cycle.",
+              "model": "The diagram illustrates how used glass bottles are turned into new ones. Overall, the process consists of nine stages: it begins with the collection of empty bottles and ends with full ones arriving in shops. To begin with, bottles that people have thrown away are gathered from recycling points and transported to a processing plant. There they are sorted according to their colour, so that different kinds of glass are not mixed. After this, they are washed to remove any dirt, labels or remains of drink. In the next stage, the clean bottles are crushed into small pieces, which are subsequently placed in a furnace and melted at a high temperature. Once the glass has become liquid, it is shaped into new bottles. These are then filled with drinks. Finally, the finished product is delivered to shops, where customers can buy it. In this way, glass that had been thrown away reaches people again as a new product.",
               "checklist": [
                 "Does the overview give the number of stages and the start and end?",
                 "Mostly passive forms?",
@@ -3394,7 +3391,7 @@
                     "nevertheless",
                     "however",
                     "nonetheless"
-                  ],
+                  , "still"],
                   "hint": "contrast"
                 }
               ]

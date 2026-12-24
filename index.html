@@ -4966,15 +4966,18 @@ function crsSource(l, cr){
   return null;
 }
 function crsParas(list){ return list.map(function(p){ return '<p class="en-ex">'+esc(p)+'</p>'; }).join(''); }
+let crsReread = '';
+document.addEventListener('toggle', function(e){ const el = e.target; if(el && el.classList && el.classList.contains('ie-again')) crsReread = el.open ? el.getAttribute('data-k') : ''; }, true);
 function crsAgain(l, cr){
   const src = crsSource(l, cr);
   if(!src) return '';
-  if(src.t === 'listen') return '<button class="btn btn-sm btn-ghost" data-act="crs-play" style="margin-top:12px">▶ Hear it again</button>';
-  return '<details class="ie-again"><summary>Read the text again</summary>'+crsParas(src.paras)+'</details>';
+  if(src.t === 'listen') return '<button class="btn btn-sm btn-ghost" data-act="crs-play" style="margin-top:12px">▶ Hear it again</button> <button class="btn btn-sm btn-ghost" data-act="crs-stop" style="margin-top:12px">■ Stop</button>';
+  const key = l.id+':'+cr.part+':'+cr.step;
+  return '<details class="ie-again" data-k="'+key+'"'+(crsReread === key ? ' open' : '')+'><summary>Read the text again</summary>'+crsParas(src.paras)+'</details>';
 }
 function crsAhead(st){
   if(!st) return '';
-  const rows = st.t === 'gap' ? st.items.map(function(g){ return g.s.replace('___', '______'); }) : st.t === 'quiz' ? st.qs.map(function(q){ return q.q + ' (' + q.o.join(' / ') + ')'; }) : [];
+  const rows = st.t === 'gap' ? st.items.map(function(g){ return g.s.replace('___', '______'); }) : st.t === 'quiz' ? st.qs.map(function(q){ return q.q + ' (' + (st.fixed ? q.o : q.o.slice().sort()).join(' / ') + ')'; }) : [];
   return rows.length ? '<p class="eyebrow" style="margin:16px 2px 6px">Read ahead</p><ol class="ie-ahead">'+rows.map(function(r){ return '<li>'+esc(r)+'</li>'; }).join('')+'</ol>' : '';
 }
 function crsWords(text){ return (String(text || '').match(/[A-Za-z0-9’'-]+/g) || []).length; }

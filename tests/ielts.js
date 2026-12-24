@@ -87,5 +87,20 @@ if(D){
     check(steps.filter(function(s){ return s.t === 'quiz' && s.ctx; }).every(function(){ return l.tag === 'Listening' || l.tag === 'Reading'; }), id + ': only text-based lessons have text-based questions');
   });
 }
+// review findings
+check(/q\.o\.slice\(\)\.sort\(\)/.test(body('crsAhead')), 'reading ahead does not show which option is right');
+check(/data-act="crs-stop"/.test(body('crsAgain')), 'a replayed recording can be stopped');
+check(/crsReread/.test(body('crsAgain')), 'the text she opened again stays open after an answer');
+if(D){
+  const all = [];
+  D.lessons.forEach(function(l){ l.parts.forEach(function(p){ p.steps.forEach(function(st){ (st.items || []).forEach(function(g){ if(g.a) all.push(g); }); (st.qs || []).forEach(function(q){ all.push(q); }); }); }); });
+  const gap = function(s){ return all.filter(function(g){ return g.s && g.s.indexOf(s) >= 0; })[0]; };
+  [['toilets are ___', 'next'], ['as a ___', 'consequence'], ['to a large ___', 'degree'], ['cars are convenient', 'whilst'], ['rail travel grew', 'but'], ['remained ___ at 20%', 'unchanged'], ['It is costly', 'still']].forEach(function(p){
+    const g = gap(p[0]); check(g && C.crsGapOk(p[1], g.a), 'a fair answer is accepted: ' + p[1]);
+  });
+  const time = gap('Start time');
+  check(time && !C.crsGapOk('seven', time.a) && C.crsGapOk('7.30', time.a) && C.crsGapOk('7:30', time.a), 'the corrected time is the only right one');
+  check(!all.some(function(q){ return q.q === 'Every conservation group is against urban hives.'; }), 'no False where the text says nothing');
+}
 if(fails.length) throw new Error('FAIL:\n  ' + fails.join('\n  '));
 console.log('OK: IELTS course');
