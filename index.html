@@ -3268,6 +3268,8 @@ function plToggleFocus(goals, id){
 function plText(v, max){ return String(v == null ? '' : v).slice(0, max || 400); }
 function plDate(v){ return /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : ''; }
 /* loading a plan file: goals are matched by id, so what is ticked stays ticked; the count, or null for a wrong file */
+/* did she change any of these, or only press Save? */
+function plChanged(old, rec, keys){ return keys.some(function(k){ return String(old[k] || '') !== String(rec[k] || ''); }); }
 function plId(v, fallback, used){
   const base = plText(v || fallback, 60).replace(/[^\p{L}\p{N}_-]/gu, '') || fallback;
   let id = base, n = 1;
@@ -3279,18 +3281,18 @@ function plImport(plan, data){
   if(!data || data.format !== 'rhythm-plan' || !Array.isArray(data.goals)) return null;
   if(!plan.gone) plan.gone = {};
   let n = 0;
-  const goalIds = {}, stepIds = {};
+  const goalIds = {};
   data.goals.forEach(function(g, gi){
     if(!g || !g.title) return;
     const id = plId(g.id, 'g' + gi, goalIds);
-    if(plan.gone[id]) return;
+    if(plan.gone['g:' + id]) return;
     const old = plan.goals.find(function(x){ return x.id === id; });
     const area = PL_AREAS.some(function(a){ return a[0] === g.area; }) ? g.area : 'home';
-    const steps = [];
+    const steps = [], stepIds = {};
     (Array.isArray(g.steps) ? g.steps : []).forEach(function(s, si){
       if(!s || !s.title) return;
       const sid = plId(s.id, id + '-' + si, stepIds);
-      if(plan.gone[sid]) return;
+      if(plan.gone['s:' + id + '/' + sid]) return;
       const was = old && old.steps.find(function(x){ return x.id === sid; });
       steps.push(was && was.edited ? was : {id:sid, title:plText(s.title), due:plDate(s.due), done:was ? was.done : !!s.done});
     });
@@ -3575,26 +3577,26 @@ function plAct(act, btn){
     const title = val('plgT');
     if(!title){ toast('Give it a name'); return; }
     const rec = {title:title, area:val('plgA'), status:val('plgS'), due:val('plgD'), done_when:val('plgW'), note:val('plgN')};
-    if(g){ Object.assign(g, rec); g.edited = true; if(g.focus && !plFocusFits(p.goals, g)){ g.focus = false; toast('Star taken off: that quarter is full'); } }
+    if(g){ if(plChanged(g, rec, ['title', 'area', 'due', 'done_when', 'note'])) g.edited = true; Object.assign(g, rec); if(g.focus && !plFocusFits(p.goals, g)){ g.focus = false; toast('Star taken off: that quarter is full'); } }
     else { const id = 'g' + Date.now().toString(36); p.goals.push(Object.assign({id:id, steps:[], focus:false, tracker:''}, rec)); plOpen[id] = true; plTab = 'goals'; }
     closeSheet(); redraw();
   }
   else if(act === 'pl-del-goal'){
     if(!g || !confirm('Delete this goal and its steps?')) return;
-    p.gone[g.id] = true; p.goals = p.goals.filter(function(x){ return x !== g; }); closeSheet(); redraw();
+    p.gone['g:' + g.id] = true; p.goals = p.goals.filter(function(x){ return x !== g; }); closeSheet(); redraw();
   }
   else if(act === 'pl-edit-step') sheetStep(gid, sid);
   else if(act === 'pl-save-step'){
     const title = val('plsT');
     if(!g || !title){ toast('Write the step'); return; }
     const s = g.steps.find(function(x){ return x.id === sid; });
-    if(s){ s.title = title; s.due = val('plsD'); s.edited = true; }
+    if(s){ if(plChanged(s, {title:title, due:val('plsD')}, ['title', 'due'])) s.edited = true; s.title = title; s.due = val('plsD'); }
     else { g.steps.push({id:'s' + Date.now().toString(36), title:title, due:val('plsD'), done:false, own:true}); if(g.status === 'done') g.status = 'doing'; }
     closeSheet(); redraw();
   }
   else if(act === 'pl-del-step'){
     if(!g || !confirm('Delete this step?')) return;
-    p.gone[sid] = true; g.steps = g.steps.filter(function(x){ return x.id !== sid; }); closeSheet(); redraw();
+    p.gone['s:' + g.id + '/' + sid] = true; g.steps = g.steps.filter(function(x){ return x.id !== sid; }); closeSheet(); redraw();
   }
   else if(act === 'pl-add'){
     const k = btn.getAttribute('data-k'), raw = val(k === 'savings' ? 'plSav' : k === 'weights' ? 'plKg' : 'plFill').replace(',', '.'), v = Number(raw);
