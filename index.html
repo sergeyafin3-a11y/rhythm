@@ -1055,6 +1055,15 @@ button.tk-chip.on{ background:var(--accent); border-color:var(--accent); color:v
 .tk-trbtn{ display:block; margin:0 auto 12px; padding:7px 12px; border-radius:999px; font-size:12.5px; font-weight:700; color:var(--ink-mute); border:var(--border-w) dashed var(--line); }
 .tk-trbtn[aria-pressed="true"]{ color:var(--accent); border-style:solid; border-color:var(--accent); background:var(--accent-soft); }
 .tk-trbtn small{ font-weight:600; opacity:.7; }
+.gym-card{ display:flex; align-items:center; gap:14px; margin-bottom:20px; padding:12px 14px; border-radius:var(--radius-lg); background:var(--surface); border:var(--border-w) solid var(--accent); box-shadow:var(--shadow); }
+.gym-num{ flex:none; min-width:78px; text-align:center; }
+.gym-num b{ display:block; font-family:var(--font-display); font-weight:var(--display-weight); font-size:38px; line-height:1.05; color:var(--accent); }
+.gym-num span{ display:block; max-width:90px; margin:0 auto; font-size:11px; font-weight:700; line-height:1.3; color:var(--ink-mute); }
+.gym-side{ flex:1; min-width:0; }
+.gym-side p{ margin:0 0 8px; font-size:12.5px; color:var(--ink-soft); }
+.gym-btns{ display:flex; gap:8px; }
+.gym-plus{ flex:1; }
+.gym-minus{ flex:none; min-width:44px; font-size:18px; }
 .wq-card{ background:var(--surface); border:var(--border-w) solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:15px 16px 16px; margin-bottom:20px; }
 .wq-card > .eyebrow, .wq-row .eyebrow{ margin:0; color:var(--accent); }
 .wq-card h3{ margin:6px 0 4px; font-family:var(--font-display); font-weight:var(--display-weight); font-size:19px; line-height:1.25; }
@@ -1574,6 +1583,7 @@ html[data-skin="bloom"]::before{ content:''; position:fixed; inset:0; z-index:-1
 [data-skin="bloom"] .lvl-bar i, [data-skin="bloom"] .pbar i{ background:linear-gradient(90deg, #6E92E8, #E0638F); }
 [data-skin="bloom"] .sheet{ background:var(--surface); }
 /* bloom:end */
+.gym-minus:disabled{ opacity:.3; }
 </style>
 </head>
 <body>
@@ -3300,6 +3310,7 @@ if(state.sound === undefined) state.sound = true;
 if(!state.workouts) state.workouts = {};
 if(!state.reads) state.reads = {};
 if(!state.todos) state.todos = [];
+if(!state.gym) state.gym = {};
 if(!state.words) state.words = [];
 if(!state.talk) state.talk = {done:{}};
 /* the hike plan, the articles and the phrase packs are gone; their leftovers go too */
@@ -3700,6 +3711,30 @@ function dayBar(){
     '<small>'+WDAYS[d.getDay()].slice(0, 3)+', '+MONTHS[d.getMonth()].slice(0, 3)+' '+d.getDate()+(selDay ? ' · tap to go back to today' : '')+'</small></button>'+
     '<button class="daybar-btn" data-act="day-next" aria-label="Next day"'+(selDay ? '' : ' disabled')+'>›</button></div>';
 }
+/* ---------- Workouts: a plain count for the year, one tap for each, apart from the habits ---------- */
+/* gym:pure */
+function gymDay(days, key){ return days[key] || 0; }
+function gymAdd(days, key, n){
+  const v = gymDay(days, key) + n;
+  if(v > 0) days[key] = v; else delete days[key];
+}
+function gymSum(days, keep){ return Object.keys(days).reduce(function(a, k){ return keep(k) ? a + days[k] : a; }, 0); }
+function gymYear(days, year){ return gymSum(days, function(k){ return k.slice(0, 4) === year; }); }
+function gymMonth(days, month){ return gymSum(days, function(k){ return k.slice(0, 7) === month; }); }
+/* Monday to Sunday around the given day */
+function gymWeek(days, key){
+  const p = key.split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+  const mon = d.getTime() - ((d.getUTCDay() + 6) % 7) * 86400000;
+  return gymSum(days, function(k){ const q = k.split('-').map(Number), t = Date.UTC(q[0], q[1] - 1, q[2]); return t >= mon && t < mon + 7 * 86400000; });
+}
+/* gym:end */
+function gymCard(){
+  const k = today(), days = state.gym || (state.gym = {}), here = gymDay(days, k);
+  return '<section class="gym-card"><div class="gym-num"><b class="num">'+gymYear(days, k.slice(0, 4))+'</b><span>workouts in '+k.slice(0, 4)+'</span></div>'+
+    '<div class="gym-side"><p>'+(selDay ? 'That day' : 'Today')+': <b>'+here+'</b> · week '+gymWeek(days, k)+' · month '+gymMonth(days, k.slice(0, 7))+'</p>'+
+    '<div class="gym-btns">'+'<button class="btn btn-sm gym-minus" data-act="gym-sub" aria-label="Remove one workout"'+(here ? '' : ' disabled')+'>−</button>'+
+    '<button class="btn btn-primary gym-plus" data-act="gym-add">+ Workout</button></div></div></section>';
+}
 /* one habit on the Today list; a habit with chosen days says which */
 let restOpen = false;
 document.addEventListener('toggle', function(e){ if(e.target && e.target.classList && e.target.classList.contains('rest-habits')) restOpen = e.target.open; }, true);
@@ -3726,6 +3761,7 @@ function renderToday(){
   if(todayView === 'arc-review') return renderArcReview();
   let html = selDay ? '' : tdPlansCard();
   html += dayBar();
+  html += gymCard();
   html += selDay ? '' : arcTodayCard();
   html += selDay ? '' : wqTodayCard();
 
@@ -5250,6 +5286,8 @@ document.addEventListener('click', function(e){
   else if(act==='go-diction'){ skView = 'diction'; go('practice'); }
   else if(act==='day-prev'){ selDay = dnPrev(selDay, realToday()); paintHeader(); renderToday(); }
   else if(act==='day-next'){ selDay = dnNext(selDay, realToday()); paintHeader(); renderToday(); }
+  else if(act==='gym-add'){ if(!state.gym) state.gym = {}; gymAdd(state.gym, today(), 1); save(); celebrate(null); renderToday(); toast('💪 Workout counted'); }
+  else if(act==='gym-sub'){ if(!state.gym) state.gym = {}; gymAdd(state.gym, today(), -1); save(); renderToday(); }
   else if(act==='day-today'){ selDay = null; paintHeader(); renderToday(); }
   else if(act==='arc-cell'){
     const id = btn.getAttribute('data-id'), d = btn.getAttribute('data-d');

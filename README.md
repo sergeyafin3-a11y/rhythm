@@ -110,6 +110,10 @@ example sentence — the app highlights the phrase inside that sentence, placeho
 *to keep someone posted* lights up inside *"I will keep you posted…"*. **Hide meanings** blurs
 the backs of the cards so you can test yourself; tap a card to check.
 
+## Workout counter
+
+Near the top of *Today*: how many workouts you have done this year. **+ Workout** adds one for the day you are looking at (use ‹ › for an earlier day), **−** takes it back. It is separate from the habits.
+
 ## Word test
 
 On top of *Today*: five questions a day, built **only from the words you saved yourself** — in the roulette or typed in by hand.
