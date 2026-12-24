@@ -109,5 +109,22 @@ if(m){
   const g2 = api.wqGrade(W('r', 'р', '', 3), false, '2026-10-02');
   check(g2.box === 0 && g2.seen === 1 && g2.right === 0, 'a wrong answer sends the word back to box 0');
 }
+// review findings
+{
+  const api2 = new Function(m[1] + '; return {wqAsk:wqAsk};')();
+  let sd = 5; const r = function(){ sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  const w = function(term, ru){ return {id:'w' + term, term:term, ru:ru, ctx:'I ' + term + ' it.'}; };
+  const pool = [w('get', 'получить'), w('receive', 'получить'), w('flex', 'хвастаться'), w('bail', 'слинять'), w('vibe', 'атмосфера')];
+  let twice = 0;
+  for(let i = 0; i < 100; i++) ['term', 'blank'].forEach(function(k){ const q = api2.wqAsk(k, pool[0], pool, r); if(q && q.options.some(function(o){ return o.t === 'receive'; })) twice++; });
+  check(twice === 0, 'a word with the same meaning is never offered as a wrong answer: ' + twice);
+  check(api2.wqAsk('type', w('получить', 'get'), pool, r) === null, 'a word not written in English is not asked for typing');
+  const g = /\/\* wg:pure \*\/([\s\S]*?)\/\* wg:end \*\//.exec(html);
+  const ok = new Function(g[1] + '; return wgTypeOk;')();
+  check(ok('cafe', 'café') && ok('resume', 'résumé') && !ok('caf', 'café'), 'accents are not required');
+  check(ok('keep somebody posted', 'keep someone posted') && ok('let somebody know', 'let sb know'), 'somebody, someone and sb are one word');
+}
+check(/#wqIn, #wgIn\{[^}]*width:100%/.test(html), 'the answer box is as wide as the screen');
+check(/todayView = wq && !wq\.finished \? 'wq' : 'main'/.test(html), 'a test in progress survives a tap on the Today tab');
 if(fails.length) throw new Error('FAIL:\n  ' + fails.join('\n  '));
 console.log('OK: word test logic');
