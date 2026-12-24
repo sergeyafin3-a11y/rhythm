@@ -1,4 +1,4 @@
-# Rhythm
+# Bloom
 
 A personal app: habits, yoga every day, English speaking practice and the
 Armenian driving-theory course. One HTML file plus its content files; everything you do
