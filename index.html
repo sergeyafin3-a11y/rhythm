@@ -1098,6 +1098,40 @@ button.tk-chip.on{ background:var(--accent); border-color:var(--accent); color:v
 .wg-tiles{ display:flex; flex-wrap:wrap; gap:8px; }
 .wg-chip{ padding:10px 14px; border-radius:999px; background:var(--surface); border:var(--border-w) solid var(--line); font-weight:700; font-size:15px; }
 .wg-listen{ display:flex; gap:8px; margin:6px 0 4px; }
+.mb-card{ margin-bottom:20px; padding:16px; border-radius:var(--radius-lg); background:linear-gradient(160deg, color-mix(in srgb, var(--gold) 22%, var(--surface)), var(--surface) 75%); border:var(--border-w) solid var(--gold); box-shadow:var(--shadow); }
+.mb-card h3{ margin:4px 0 6px; font-family:var(--font-display); font-weight:var(--display-weight); font-size:21px; line-height:1.25; }
+.mb-card .btn{ margin-top:12px; }
+.mb-done{ display:flex; width:100%; justify-content:space-between; gap:12px; align-items:center; margin-bottom:16px; padding:10px 14px; border-radius:var(--radius); background:var(--surface); border:var(--border-w) solid var(--line); color:var(--ink); font-size:13.5px; font-weight:700; text-align:left; }
+.mb-done small{ font-weight:400; color:var(--ink-mute); text-align:right; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mb-screen .btn-full{ margin-top:10px; }
+.mb-dots{ display:flex; gap:6px; margin:10px 0 16px; }
+.mb-dots i{ flex:1; height:5px; border-radius:3px; background:var(--line); }
+.mb-dots i.was{ background:var(--accent); }
+.mb-dots i.now{ background:var(--gold); }
+.mb-lead{ margin:0 0 14px; font-size:15px; line-height:1.55; color:var(--ink-soft); text-align:center; }
+.mb-time{ margin:10px 0; text-align:center; font-size:26px; font-weight:800; font-variant-numeric:tabular-nums; color:var(--accent); }
+.mb-big{ margin:34px 0; text-align:center; font-size:34px; font-weight:800; }
+.mb-orb{ position:relative; height:220px; display:flex; align-items:center; justify-content:center; }
+.mb-orb i{ position:absolute; width:200px; height:200px; border-radius:50%; background:var(--accent-soft); border:2px solid var(--accent); transform:scale(.45); transition:transform 1s ease; }
+.mb-orb i.in{ transform:scale(.85); transition:transform 3s ease-in-out; }
+.mb-orb i.sip{ transform:scale(1); transition:transform 1.2s ease-out; }
+.mb-orb i.out{ transform:scale(.45); transition:transform 6.3s ease-in-out; }
+.mb-orb b{ position:relative; font-size:17px; color:var(--ink); }
+.mb-word{ margin:14px 0 18px; text-align:center; font-size:38px; font-weight:800; line-height:1.2; font-variant-numeric:tabular-nums lining-nums; }
+.mb-opts{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.mb-opt{ padding:16px 8px; border-radius:var(--radius); background:var(--surface); border:var(--border-w) solid var(--line); color:var(--ink); font-size:18px; font-weight:700; }
+.mb-opt.right{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.mb-opt.wrong{ border-color:var(--bad); color:var(--bad); }
+.mb-seq{ margin:20px 0; min-height:44px; text-align:center; font-size:32px; }
+.mb-pad{ display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+.mb-pad button{ padding:12px 0; font-size:30px; border-radius:var(--radius); background:var(--surface); border:var(--border-w) solid var(--line); }
+.mb-pad button:disabled{ opacity:.3; }
+.mb-tap{ display:block; width:150px; height:150px; margin:6px auto; border-radius:50%; background:var(--accent); color:var(--accent-ink); font-size:34px; font-weight:800; }
+.mb-tap small{ display:block; font-size:15px; }
+.mb-list{ margin:0 0 10px; padding:0; list-style:none; }
+.mb-list li{ margin-bottom:8px; padding:12px 14px; border-radius:var(--radius); background:var(--surface); border:var(--border-w) solid var(--line); font-size:14.5px; }
+.mb-quote{ margin:6px 0 16px; padding:20px 18px; border-radius:var(--radius-lg); background:var(--surface); border:var(--border-w) solid var(--accent); text-align:center; font-size:19px; line-height:1.5; }
+.mb-affirm{ font-size:22px; background:linear-gradient(160deg, var(--accent-soft), var(--surface) 80%); }
 .y27-card{ margin-bottom:20px; padding:14px 16px 16px; border-radius:var(--radius-lg); color:var(--ink); background:linear-gradient(135deg, var(--accent-soft), var(--surface) 70%); border:var(--border-w) solid var(--accent); box-shadow:var(--shadow); }
 .y27-top{ display:flex; width:100%; align-items:baseline; justify-content:space-between; margin-bottom:8px; color:var(--ink); }
 .y27-top .eyebrow{ margin:0; color:var(--accent); }
@@ -3557,6 +3591,248 @@ function plInput(el){
   }
 }
 
+/* ---------- Morning boost: a few minutes to wake the head up instead of scrolling ----------
+   Breathe, play with the brain, get up, speak for a minute, read something kind, pick one good thing. */
+/* morning:pure */
+const MB_GAMES = ['math', 'colors', 'words', 'pattern', 'memory'];
+const MB_MOVES = [
+  ['Sit up and put your feet on the floor', 'Open the curtains, look at the sky for a moment', 'Drink a glass of water', 'Stretch your arms up, three long breaths'],
+  ['Stand up', 'Open a window and take five breaths of fresh air', 'Roll your shoulders back ten times', 'Drink a glass of water'],
+  ['Get out of bed', 'Turn on the brightest light or open the curtains', 'Rise on your toes fifteen times', 'Drink a glass of water'],
+  ['Stand up and reach for the ceiling', 'Bend forward and let your head hang, five breaths', 'Wash your face with cool water', 'Drink a glass of water'],
+  ['Make the bed, the whole thing', 'Open the curtains', 'Ten slow squats', 'Drink a glass of water'],
+  ['Stand up', 'Put on one song in your head and dance for thirty seconds', 'Open the curtains', 'Drink a glass of water']
+];
+const MB_TALK = [
+  'Какой сегодня день ты хочешь прожить и почему?', 'Что ты недавно поняла о себе?', 'Опиши своё идеальное утро.', 'За что ты благодарна своему телу?',
+  'Какое место на земле ты хочешь увидеть и почему именно его?', 'Что ты умеешь делать хорошо? Приведи пример.', 'Расскажи о человеке, который тебя вдохновляет.',
+  'Что бы ты посоветовала себе год назад?', 'Какой фильм или сериал тебе запомнился и чем?', 'Что такое для тебя уютный дом?',
+  'Какую привычку ты хочешь и что она тебе даст?', 'Объясни, как приготовить твоё любимое блюдо.', 'Что тебя сейчас радует в твоей жизни?',
+  'Как ты отдыхаешь так, что действительно отдыхаешь?', 'Расскажи об одной поездке: где, что было, что запомнилось.', 'Что ты хочешь уметь через год и зачем?',
+  'Какой вопрос ты бы задала очень мудрому человеку?', 'Что для тебя значит «достаточно хорошо»?', 'Расскажи о своей работе так, чтобы понял ребёнок.',
+  'Что ты ценишь в дружбе? Почему?', 'Какое решение ты приняла и гордишься им?', 'Если бы сегодня был свободный день без дел, что бы ты делала?',
+  'Какая мелочь вчера была приятной?', 'Что ты думаешь о ранних подъёмах? За и против.', 'Опиши комнату, в которой ты сейчас, пятью точными словами и объясни их.',
+  'Убеди собеседника попробовать то, что любишь ты.', 'Чему тебя научила последняя трудность?', 'Какую книгу ты читаешь или хочешь прочитать и почему?',
+  'Что бы ты изменила в своём городе?', 'Расскажи, как прошла вчерашняя неделя: начало, середина, конец.', 'Что значит для тебя чувствовать себя красивой?',
+  'Чего ты ждёшь от этого месяца?'
+];
+const MB_AFFIRM = [
+  'Я достойная. Это не нужно заслуживать сегодняшними делами: я достойна уже сейчас.',
+  'Я красивая. Не только в удачный день и при хорошем свете — вот так, только что проснувшись, тоже.',
+  'Мне не нужно успеть всё. Одного важного дела достаточно, чтобы день был не зря.',
+  'Я умею учиться. То, что сегодня выходит с трудом, через месяц станет обычным.',
+  'Я разговариваю с собой так, как разговаривала бы с подругой: честно и тепло.',
+  'Пауза — это не провал. Я отдыхаю, потому что мне это нужно, а не потому что «сдалась».',
+  'Я могу волноваться и всё равно делать. Смелость — это именно так.',
+  'Моё тело делает для меня огромную работу. Сегодня я отвечу ему водой, едой и движением.',
+  'Я не обязана нравиться всем. Достаточно быть доброй и верной себе.',
+  'Мои желания важны. Я могу называть их вслух и планировать под них время.',
+  'Я уже справлялась с трудным. У меня есть опыт, на который можно опереться.',
+  'Мне не нужно сравнивать своё утро с чужими лучшими кадрами. У меня своя жизнь и свой темп.',
+  'Я имею право сказать «нет» и не объясняться на три страницы.',
+  'Маленький шаг считается. Из таких шагов и складывается год.',
+  'Я говорю не спеша. Мою мысль стоит дослушать, и мне тоже.',
+  'Во мне есть спокойствие, даже если его сейчас не слышно. Один длинный выдох — и оно ближе.',
+  'Я достойна заботы, даже когда ничего не успела.',
+  'Я красива, когда смеюсь, когда думаю, когда устала. Красота не выключается.',
+  'Ошибка говорит о том, что я пробую. Она не говорит о том, какая я.',
+  'Я могу просить о помощи. Это разумно, а не стыдно.',
+  'Сегодня я замечу хотя бы одну приятную вещь и задержусь на ней на несколько секунд.',
+  'Мне можно радоваться просто так, без повода и достижения.',
+  'Я выбираю, с чего начинается мой день. Сейчас он начинается с меня, а не с ленты.',
+  'Я не обязана быть идеальной, чтобы быть любимой.',
+  'У меня хватит сил на сегодня. На всю жизнь сразу они и не нужны.',
+  'Мне интересно жить свою жизнь: в ней есть что открыть.',
+  'Я отношусь к своим целям как к подарку себе, а не как к экзамену.',
+  'Моё настроение — это погода. Я могу выйти в день и в пасмурную.',
+  'Я нравлюсь себе чуть больше, когда держу маленькое обещание. Сегодняшнее я уже выполняю.',
+  'Я на своём месте. И мне можно двигаться дальше в удобном темпе.',
+  'Я достаточно хорошая, чтобы начать прямо сейчас, не дожидаясь «лучшей версии себя».',
+  'Сегодня я буду на своей стороне.'
+];
+const MB_GOOD = [
+  'What would make today good?', 'What are you looking forward to today?', 'One thing to do just for yourself today?', 'Who will you be warm to today?',
+  'What is the one thing that matters today?', 'What small treat is waiting for you today?', 'What would you like to feel by tonight?', 'What can be easier today?',
+  'What are you grateful for this morning?', 'What will you be glad you did?', 'What do you want to notice today?', 'What went well yesterday that you can repeat?'
+];
+const MB_COLORS = [['RED', '#d8343b'], ['BLUE', '#2866d8'], ['GREEN', '#23904a'], ['ORANGE', '#e07b12'], ['PURPLE', '#8a3fc4'], ['PINK', '#d9489a']];
+const MB_PICS = ['🍓', '🌙', '🐳', '🎈', '🌵', '🍋', '🦊', '⛄️', '🎧', '🌸', '🚲', '🔑'];
+const MB_NAME = ['animals', 'things you can eat', 'things in a kitchen', 'cities', 'things that are soft', 'flowers and plants', 'things you would pack for a trip', 'jobs', 'things that make you smile', 'clothes'];
+function mbDay(key){ const p = String(key).split('-').map(Number); return Math.round(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000); }
+function mbAt(list, n){ return list[((n % list.length) + list.length) % list.length]; }
+/* the same day gives the same morning; «shift» asks for another one */
+function mbPlan(key, shift){
+  const n = mbDay(key) + (shift || 0);
+  return {game:mbAt(MB_GAMES, n), move:mbAt(MB_MOVES, n), talk:mbAt(MB_TALK, n), affirm:mbAt(MB_AFFIRM, n), good:mbAt(MB_GOOD, n)};
+}
+function mbRand(seed){
+  let a = (seed >>> 0) || 1;
+  return function(){ a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function mbInt(rnd, a, b){ return a + Math.floor(rnd() * (b - a + 1)); }
+function mbShuffle(list, rnd){
+  const a = list.slice();
+  for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function mbNear(answer, rnd){
+  const out = [answer];
+  mbShuffle([1, -1, 2, -2, 10, -10, 3, -3], rnd).forEach(function(d){ if(out.length < 4 && out.indexOf(answer + d) < 0) out.push(answer + d); });
+  return mbShuffle(out, rnd);
+}
+/* tap the colour of the letters, not the word */
+function mbColors(rnd){
+  const two = mbShuffle(MB_COLORS, rnd).slice(0, 4), word = two[0][0], ink = two[1];
+  return {word:word, ink:ink[0], hex:ink[1], answer:ink[0], options:mbShuffle(two.map(function(c){ return c[0]; }), rnd)};
+}
+function mbMath(rnd){
+  const a = mbInt(rnd, 12, 49), b = mbInt(rnd, 3, 19), c = mbInt(rnd, 2, 9), kind = mbInt(rnd, 0, 2);
+  const q = kind === 0 ? a + ' + ' + b + ' − ' + c : kind === 1 ? a + ' − ' + b + ' + ' + c : b + ' × ' + c + ' + ' + a;
+  const answer = kind === 0 ? a + b - c : kind === 1 ? a - b + c : b * c + a;
+  return {q:q, answer:answer, options:mbNear(answer, rnd)};
+}
+function mbPattern(rnd){
+  const kind = mbInt(rnd, 0, 2), start = mbInt(rnd, 2, 9), step = mbInt(rnd, 2, 7), seq = [start];
+  for(let i = 1; i < 5; i++) seq.push(kind === 0 ? seq[i - 1] + step : kind === 1 ? seq[i - 1] * 2 : seq[i - 1] + step + i - 1);
+  const answer = seq.pop();
+  return {q:seq.join(', ') + ', ?', answer:answer, options:mbNear(answer, rnd)};
+}
+function mbMemory(rnd, len){
+  const pad = mbShuffle(MB_PICS, rnd).slice(0, 8);
+  return {items:mbShuffle(pad, rnd).slice(0, len), pad:pad};
+}
+/* morning:end */
+
+const MB_STEPS = ['Breathe', 'Wake the brain', 'Get up', 'Say it out loud', 'For you', 'One good thing'];
+const MB_BREATH = 120, MB_ROUNDS = 8, MB_SPEAK = 60;
+let mb = null, mbTimer = null;
+function mbStop(){ clearInterval(mbTimer); mbTimer = null; mb = null; }
+function mbState(){ if(!state.morning) state.morning = {done:{}, good:{}}; return state.morning; }
+function morningCard(){
+  const s = mbState(), key = today();
+  if(s.done[key]) return '<button class="mb-done" data-act="mb-start"><span>☀️ Morning done</span>'+(s.good[key] ? '<small'+plLang(s.good[key])+'>'+esc(s.good[key])+'</small>' : '<small>Again ↻</small>')+'</button>';
+  return '<section class="mb-card"><p class="eyebrow">☀️ Morning boost · 7 minutes</p><h3>Before any feed: wake yourself up</h3>'+
+    '<p class="wq-sub">Breathe, a quick game, get up, speak, one kind thought.</p><button class="btn btn-primary btn-full" data-act="mb-start">Start</button></section>';
+}
+function mbStart(){
+  mbStop();
+  const key = today(), seed = mbDay(key);
+  mb = {key:key, step:0, shift:0, plan:mbPlan(key, 0), rnd:mbRand(seed * 7919 + Math.floor(Math.random() * 1000)), t0:Date.now(), round:0, right:0, q:null, picked:null, mem:null, names:0, speaking:0};
+  todayView = 'morning'; window.scrollTo(0, 0); renderToday();
+}
+function mbGo(step){
+  if(!mb) return;
+  clearInterval(mbTimer); mbTimer = null;
+  mb.step = step; mb.t0 = Date.now(); mb.round = 0; mb.right = 0; mb.q = null; mb.picked = null; mb.mem = null; mb.names = 0; mb.speaking = 0;
+  window.scrollTo(0, 0); renderMorning();
+}
+function mbNext(){ return '<button class="btn btn-primary btn-full" data-act="mb-next">Next →</button>'; }
+function mbSkip(){ return '<button class="btn btn-ghost btn-full" data-act="mb-next">Skip this one</button>'; }
+function mbOptions(q){
+  return '<div class="mb-opts">'+q.options.map(function(o){
+    const on = mb.picked !== null;
+    return '<button class="mb-opt'+(on && o === q.answer ? ' right' : '')+(on && o === mb.picked && o !== q.answer ? ' wrong' : '')+'" data-act="mb-pick" data-v="'+o+'"'+(on ? ' disabled' : '')+'>'+o+'</button>';
+  }).join('')+'</div>';
+}
+function mbGameView(){
+  const g = mb.plan.game;
+  if(g === 'words'){
+    if(!mb.q) mb.q = {name:mbAt(MB_NAME, Math.floor(mb.rnd() * MB_NAME.length))};
+    return '<p class="mb-lead">Name as many <b>'+mb.q.name+'</b> as you can. Say them aloud and tap for each one.</p>'+
+      (mb.speaking ? '<p class="mb-time" id="mbTime"></p><button class="mb-tap" data-act="mb-name">+1<small id="mbNames">'+mb.names+'</small></button>' : '<button class="btn btn-primary btn-full" data-act="mb-go">Start 60 seconds</button>')+mbSkip();
+  }
+  if(g === 'memory'){
+    if(mb.round >= 3) return '<p class="mb-big">'+mb.right+' of 3 🧠</p>'+mbNext();
+    if(!mb.mem) mb.mem = Object.assign(mbMemory(mb.rnd, 4 + mb.round), {typed:[], until:Date.now() + 1000 * (3 + mb.round)});
+    if(mb.mem.until > Date.now()) return '<p class="mb-lead">Remember the order</p><p class="mb-seq">'+mb.mem.items.join(' ')+'</p>'+mbSkip();
+    const over = mb.mem.typed.length >= mb.mem.items.length, ok = over && mb.mem.typed.join('') === mb.mem.items.join('');
+    return '<p class="mb-lead">'+(over ? (ok ? 'Exactly right ✨' : 'It was:') : 'Now tap them in the same order')+'</p><p class="mb-seq">'+(over && !ok ? mb.mem.items.join(' ') : mb.mem.typed.join(' ') || '·')+'</p>'+
+      (over ? '<button class="btn btn-primary btn-full" data-act="mb-more">Next round</button>' : '<div class="mb-pad">'+mb.mem.pad.map(function(x){ return '<button data-act="mb-pic" data-v="'+x+'"'+(mb.mem.typed.indexOf(x) >= 0 ? ' disabled' : '')+'>'+x+'</button>'; }).join('')+'</div>')+mbSkip();
+  }
+  if(mb.round >= MB_ROUNDS) return '<p class="mb-big">'+mb.right+' of '+MB_ROUNDS+' 🧠</p>'+mbNext();
+  if(!mb.q) mb.q = g === 'colors' ? mbColors(mb.rnd) : g === 'math' ? mbMath(mb.rnd) : mbPattern(mb.rnd);
+  const q = mb.q;
+  const lead = g === 'colors' ? 'Tap the <b>colour of the letters</b>, not the word' : g === 'math' ? 'Count in your head' : 'What comes next?';
+  return '<p class="mb-lead">'+lead+' · '+(mb.round + 1)+'/'+MB_ROUNDS+'</p>'+
+    (g === 'colors' ? '<p class="mb-word" style="color:'+q.hex+'">'+q.word+'</p>' : '<p class="mb-word">'+q.q+'</p>')+mbOptions(q)+
+    (mb.picked !== null ? '<button class="btn btn-primary btn-full" data-act="mb-more">Next</button>' : mbSkip());
+}
+function renderMorning(){
+  if(!mb){ todayView = 'main'; return renderToday(); }
+  clearInterval(mbTimer); mbTimer = null;
+  const p = mb.plan, n = mb.step;
+  let h = backBtn('mb-close', 'Back to today')+'<h2 class="rec-title">'+MB_STEPS[n]+'</h2>'+
+    '<div class="mb-dots">'+MB_STEPS.map(function(s, i){ return '<i class="'+(i < n ? 'was' : i === n ? 'now' : '')+'"></i>'; }).join('')+'</div>';
+  if(n === 0){
+    h += '<p class="mb-lead">In through the nose, one more little sip of air, then a long slow breath out through the mouth.</p>'+
+      '<div class="mb-orb"><i id="mbOrb"></i><b id="mbCue">Breathe in</b></div><p class="mb-time" id="mbTime"></p>'+mbNext();
+  } else if(n === 1){
+    h += mbGameView();
+  } else if(n === 2){
+    h += '<p class="mb-lead">The phone can wait. Do these, then come back.</p><ul class="mb-list">'+p.move.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul><button class="btn btn-primary btn-full" data-act="mb-next">Done, I am up →</button>';
+  } else if(n === 3){
+    h += '<p class="mb-lead">One minute, out loud. Main idea → why → an example. A silent pause is fine, «эээ» is not needed.</p>'+
+      '<p class="mb-quote" lang="ru">'+esc(p.talk)+'</p>'+
+      (mb.speaking ? '<p class="mb-time" id="mbTime"></p>'+mbNext() : '<button class="btn btn-primary btn-full" data-act="mb-go">Start the minute</button><button class="btn btn-ghost btn-full" data-act="mb-other">Another question</button>'+mbSkip());
+  } else if(n === 4){
+    h += '<p class="mb-lead">Read it slowly, once to yourself and once aloud.</p><p class="mb-quote mb-affirm" lang="ru">'+esc(p.affirm)+'</p>'+
+      '<button class="btn btn-ghost btn-full" data-act="mb-other">Another one</button>'+mbNext();
+  } else {
+    h += '<p class="mb-lead">'+p.good+'</p><textarea id="mbGood" class="y27-text" rows="3" maxlength="200" placeholder="A few words, or just think it">'+esc(mb.good != null ? mb.good : mbState().good[mb.key] || '')+'</textarea>'+
+      '<button class="btn btn-primary btn-full" data-act="mb-finish">Finish my morning ☀️</button>';
+  }
+  view.innerHTML = '<div class="mb-screen">'+h+'</div>';
+  if(n === 0 || (n === 1 && (mb.speaking || (mb.mem && mb.mem.until > Date.now()))) || (n === 3 && mb.speaking)){ mbTick(); mbTimer = setInterval(mbTick, 250); }
+}
+function mbClock(s){ return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function mbTick(){
+  if(!mb || todayView !== 'morning' || tab !== 'today'){ clearInterval(mbTimer); mbTimer = null; return; }
+  const passed = (Date.now() - mb.t0) / 1000;
+  if(mb.step === 1 && mb.mem){
+    if(Date.now() >= mb.mem.until) renderMorning();
+    return;
+  }
+  const total = mb.step === 0 ? MB_BREATH : MB_SPEAK, left = Math.max(0, Math.ceil(total - (mb.step === 0 ? passed : (Date.now() - mb.speaking) / 1000)));
+  const el = document.getElementById('mbTime');
+  if(el) el.textContent = left ? mbClock(left) : 'Time ✨';
+  if(mb.step === 0){
+    /* in 3 s, a second sip 1.5 s, out 6.5 s */
+    const at = passed % 11, orb = document.getElementById('mbOrb'), cue = document.getElementById('mbCue');
+    const phase = !left ? 'rest' : at < 3 ? 'in' : at < 4.5 ? 'sip' : 'out';
+    if(orb) orb.className = phase;
+    if(cue) cue.textContent = {in:'Breathe in', sip:'A little more', out:'Slowly out', rest:'Lovely'}[phase];
+  }
+  if(!left){ clearInterval(mbTimer); mbTimer = null; if(navigator.vibrate) try{ navigator.vibrate(20); }catch(e){} }
+}
+function mbAct(act, btn){
+  if(act === 'mb-start') return mbStart();
+  if(!mb) return;
+  const v = btn.getAttribute('data-v');
+  if(act === 'mb-close'){ mbStop(); todayView = 'main'; window.scrollTo(0, 0); renderToday(); }
+  else if(act === 'mb-next') mbGo(Math.min(mb.step + 1, MB_STEPS.length - 1));
+  else if(act === 'mb-pick'){ if(mb.picked !== null) return; mb.picked = mb.plan.game === 'colors' ? v : Number(v); if(mb.picked === mb.q.answer) mb.right++; renderMorning(); }
+  else if(act === 'mb-more'){
+    if(mb.mem){ if(mb.mem.typed.join('') === mb.mem.items.join('')) mb.right++; mb.mem = null; }
+    mb.round++; mb.q = null; mb.picked = null; renderMorning();
+  }
+  else if(act === 'mb-pic'){ if(mb.mem && mb.mem.typed.length < mb.mem.items.length){ mb.mem.typed.push(v); renderMorning(); } }
+  else if(act === 'mb-go'){ mb.speaking = Date.now(); renderMorning(); }
+  else if(act === 'mb-name'){ mb.names++; const el = document.getElementById('mbNames'); if(el) el.textContent = mb.names; }
+  else if(act === 'mb-other'){
+    mb.shift++;
+    const next = mbPlan(mb.key, mb.shift);
+    if(mb.step === 3) mb.plan.talk = next.talk; else mb.plan.affirm = next.affirm;
+    renderMorning();
+  }
+  else if(act === 'mb-finish'){
+    const s = mbState(), el = document.getElementById('mbGood'), text = el ? el.value.trim() : '';
+    s.done[mb.key] = true;
+    if(text) s.good[mb.key] = text; else delete s.good[mb.key];
+    save(); mbStop(); todayView = 'main'; window.scrollTo(0, 0); renderToday();
+    toast('Good morning, you ☀️'); fireworks({veil:0.2, duration:100, bursts:[{x:innerWidth * 0.5, y:innerHeight * 0.35, count:150, power:1.7, at:1}]});
+  }
+}
+
 /* ---------- Storage ---------- */
 const KEY = 'ritm.v1';
 let memory = null;
@@ -4094,8 +4370,10 @@ function renderToday(){
   if(todayView === 'wq') return renderWordTest();
   if(todayView === 'plan') return renderPlan();
   if(todayView === 'week') return renderWeek();
+  if(todayView === 'morning') return renderMorning();
   let html = selDay ? '' : tdPlansCard();
   html += dayBar();
+  html += selDay ? '' : morningCard();
   html += gymCard();
   html += selDay ? '' : planCard();
   html += selDay ? '' : wqTodayCard();
@@ -5816,6 +6094,7 @@ document.addEventListener('click', function(e){
   else if(act==='wk-open'){ todayView = 'week'; window.scrollTo(0,0); renderToday(); }
   else if(act==='wk-close'){ todayView = 'main'; window.scrollTo(0,0); renderToday(); }
   else if(/^pl-/.test(act)) plAct(act, btn);
+  else if(/^mb-/.test(act)) mbAct(act, btn);
   else if(act==='yg-done'){
     const h = wkHabit();
     if(!h) return;
@@ -6611,6 +6890,7 @@ function paintTabDots(){
 /* ---------- Navigation and start-up ---------- */
 function go(t){
   engLeave();
+  mbStop();
   if(t === 'todo'){ tdSel = null; tdMon = null; }
   if(selDay){ selDay = null; paintHeader(); }
   tab = t;

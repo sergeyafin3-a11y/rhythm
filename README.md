@@ -69,6 +69,12 @@ Source: the Road Police of Armenia bank ([roadpolice.am](https://roadpolice.am/e
 in Russian. Everything the lessons teach comes from those official answers. Two questions are
 missing an answer in the source PDFs and were left out.
 
+## Morning boost
+
+A card at the top of *Today* until it is done: about seven minutes on the phone instead of scrolling in bed. Two minutes of slow breathing
+(long exhale), a different brain game each day, getting up (curtains, water), one minute of speaking aloud on a question, a short kind
+affirmation and one good thing to look forward to. No scores are kept and there is no voice.
+
 ## My 2027 (the planner)
 
 A card near the top of *Today* shows the next small step and opens the planner: **Now** (next steps and three things for the week),
