@@ -2571,12 +2571,14 @@ function hbPanel(h){
   return p && hbOpen[h.id] ? p.panel(h) : '';
 }
 
-/* ---------- Word test: five of her own saved words, once a day ----------
+/* ---------- Word test: fifteen questions on her own saved words, once a day ----------
    The words are the ones she saves in the speaking roulette or types in herself —
    nothing else. Questions alternate between «what does it mean» and «fill the gap»;
    a word she gets right moves up a box and comes back less often. */
 /* wq:pure */
-const WQ_LEN = 5, WQ_MIN = 4;
+const WQ_LEN = 15, WQ_MIN = 4;
+/* the ways a word can be asked; they take turns */
+const WQ_KINDS = ['mean', 'blank', 'term', 'tf', 'type', 'odd'];
 function wqClean(s){ s = String(s == null ? '' : s).trim(); return s === '—' ? '' : s; }
 function wqMeaning(w){ return wqClean(w.ru) || wqClean(w.mean); }
 /* a saved dialogue reply is a whole sentence with an instruction for a meaning: it stays in Words only (the mini-dialogues that made it are gone), not in the word test */
@@ -2614,19 +2616,61 @@ function wqBuild(words, n, today, rnd){
     if((a.box || 0) !== (b.box || 0)) return (a.box || 0) - (b.box || 0);
     return String(a.last || '').localeCompare(String(b.last || ''));
   });
-  return order.slice(0, Math.min(n, pool.length)).map(function(w){
-    const gap = wqBlank(w.ctx, w.term), useGap = !!gap && rnd() < 0.5;
-    const right = useGap ? String(w.term).trim() : wqMeaning(w);
+  /* with fewer words than questions they come round again, each time asked differently */
+  const picked = order.slice(0, Math.min(n, pool.length)), used = {}, out = [];
+  for(let i = 0, tries = 0; out.length < n && tries < n * 4; i++, tries++){
+    const w = picked[i % picked.length];
+    for(let k = 0; k < WQ_KINDS.length; k++){
+      const kind = WQ_KINDS[(i + k) % WQ_KINDS.length];
+      if(used[w.id + kind]) continue;
+      const q = wqAsk(kind, w, pool, rnd);
+      if(!q) continue;
+      used[w.id + kind] = true; out.push(q); break;
+    }
+    if(pool.length >= n && i + 1 >= picked.length) break;
+  }
+  return out;
+}
+/* one question of a given kind about a word, or null when this word cannot be asked that way */
+function wqAsk(kind, w, pool, rnd){
+  const term = String(w.term).trim(), meaning = wqMeaning(w);
+  const others = wqShuffle(pool.filter(function(x){ return x.id !== w.id; }), rnd);
+  const choose = function(right, val){
     const wrong = [], seen = {};
     seen[right.toLowerCase()] = true;
-    wqShuffle(pool.filter(function(x){ return x.id !== w.id; }), rnd).forEach(function(x){
-      const t = useGap ? String(x.term).trim() : wqMeaning(x);
-      if(wrong.length < 3 && !seen[t.toLowerCase()]){ seen[t.toLowerCase()] = true; wrong.push(t); }
-    });
-    if(wrong.length < 2) return null;
-    const options = wqShuffle([{t:right, ok:true}].concat(wrong.map(function(t){ return {t:t, ok:false}; })), rnd);
-    return {wid:w.id, kind:useGap ? 'blank' : 'mean', prompt:useGap ? gap : String(w.term).trim(), hint:useGap ? wqMeaning(w) : '', answer:right, options:options};
-  }).filter(Boolean);
+    others.forEach(function(x){ const t = val(x); if(wrong.length < 3 && !seen[t.toLowerCase()]){ seen[t.toLowerCase()] = true; wrong.push(t); } });
+    return wrong.length < 2 ? null : wqShuffle([{t:right, ok:true}].concat(wrong.map(function(t){ return {t:t, ok:false}; })), rnd);
+  };
+  const termOf = function(x){ return String(x.term).trim(); };
+  const otherMeaning = others.map(wqMeaning).filter(function(m){ return m.toLowerCase() !== meaning.toLowerCase(); });
+  if(kind === 'mean' || kind === 'term'){
+    const options = kind === 'mean' ? choose(meaning, wqMeaning) : choose(term, termOf);
+    return options && {wid:w.id, kind:kind, prompt:kind === 'mean' ? term : meaning, hint:'', answer:kind === 'mean' ? meaning : term, options:options};
+  }
+  if(kind === 'blank'){
+    const gap = wqBlank(w.ctx, w.term), options = gap && choose(term, termOf);
+    return options ? {wid:w.id, kind:kind, prompt:gap, hint:meaning, answer:term, options:options} : null;
+  }
+  if(kind === 'type') return {wid:w.id, kind:kind, prompt:meaning, hint:'', answer:term};
+  if(!otherMeaning.length) return null;
+  if(kind === 'tf'){
+    const truth = rnd() < 0.5, pair = truth ? meaning : otherMeaning[Math.floor(rnd() * otherMeaning.length)];
+    return {wid:w.id, kind:kind, prompt:term, pair:pair, hint:'', answer:truth ? 'True' : 'False', options:[{t:'True', ok:truth}, {t:'False', ok:!truth}]};
+  }
+  /* odd: three true pairs and this word with somebody else’s meaning */
+  const right = [], seenT = {}, seenM = {};
+  seenT[term.toLowerCase()] = seenM[meaning.toLowerCase()] = true;
+  others.forEach(function(x){
+    const t = termOf(x).toLowerCase(), m = wqMeaning(x).toLowerCase();
+    if(right.length < 3 && !seenT[t] && !seenM[m]){ seenT[t] = seenM[m] = true; right.push(x); }
+  });
+  const shown = right.map(function(x){ return wqMeaning(x).toLowerCase(); });
+  const spare = otherMeaning.filter(function(m){ return shown.indexOf(m.toLowerCase()) < 0; });
+  /* with only four words the borrowed meaning has to be one of the shown ones */
+  const pair = spare.length ? spare[0] : otherMeaning[0];
+  if(right.length < 3 || !pair) return null;
+  const options = wqShuffle([{t:term + ' — ' + pair, ok:true}].concat(right.map(function(x){ return {t:termOf(x) + ' — ' + wqMeaning(x), ok:false}; })), rnd);
+  return {wid:w.id, kind:kind, prompt:'', pair:pair, hint:'', answer:term + ' — ' + meaning, options:options};
 }
 /* the word after an answer: right moves it up a box, wrong sends it back to the start */
 function wqGrade(w, ok, today){
@@ -2796,10 +2840,17 @@ function wqTodayCard(){
       '<p class="wq-score">✓ Today: '+day.right+' of '+day.n+'</p></span>'+
       '<span style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" data-act="wg-hub">Word games</button><button class="btn btn-ghost btn-sm" data-act="wq-start">Another round</button></span></div></section>';
   }
-  return '<section class="wq-card"><p class="eyebrow">📚 Word test</p><h3>'+Math.min(WQ_LEN, have)+' questions, about a minute</h3>'+
+  return '<section class="wq-card"><p class="eyebrow">📚 Word test</p><h3>'+WQ_LEN+' questions, about four minutes</h3>'+
     '<p class="fd-sub">From the '+have+' words you saved. The ones you know least come first.</p>'+
     '<button class="btn btn-primary btn-full" data-act="wq-start">Start</button>'+
     '<button class="btn btn-ghost btn-full" data-act="wg-hub" style="margin-top:8px">More ways to learn them: word games →</button></section>';
+}
+/* one answer: a word asked twice in a test moves up once; a later miss still sends it back */
+function wqAnswer(q, ok){
+  if(ok) wq.right++; else if(wq.missed.indexOf(q.wid) < 0) wq.missed.push(q.wid);
+  const w = (state.words || []).find(function(x){ return x.id === q.wid; });
+  if(w && (wq.graded[q.wid] == null || (wq.graded[q.wid] && !ok))){ Object.assign(w, wqGrade(w, ok, today())); wq.graded[q.wid] = ok; }
+  save();
 }
 function wqBack(){
   return '<button class="backbtn" data-act="wq-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Back to today</button>';
@@ -2825,13 +2876,23 @@ function renderWordTest(){
   const picked = wq.picked, answered = picked != null;
   let h = wqBack()+'<p class="eyebrow" style="margin:14px 2px 8px">Word test · '+(wq.i + 1)+' of '+wq.qs.length+'</p>';
   if(q.kind === 'mean') h += '<p class="wq-word">'+esc(q.prompt)+'</p><p class="fd-sub" style="margin-top:0">What does it mean?</p>';
-  else h += '<p class="pd-q">'+esc(q.prompt)+'</p>'+(q.hint ? '<p class="fd-sub" style="margin-top:-6px" lang="ru">'+esc(q.hint)+'</p>' : '');
-  h += '<div class="pd-opts">'+q.options.map(function(o, i){
-    const cls = !answered ? '' : o.ok ? ' right' : i === picked ? ' wrong' : ' dim';
-    return '<button class="pd-opt'+cls+'" data-act="wq-pick" data-i="'+i+'"'+(answered ? ' disabled' : '')+'><span class="k">'+'ABCD'[i]+'</span><span>'+esc(o.t)+'</span></button>';
-  }).join('')+'</div>';
+  else if(q.kind === 'term') h += '<p class="wq-word"'+wgLang(q.prompt)+'>'+esc(q.prompt)+'</p><p class="fd-sub" style="margin-top:0">Which phrase says this?</p>';
+  else if(q.kind === 'blank') h += '<p class="pd-q">'+esc(q.prompt)+'</p>'+(q.hint ? '<p class="fd-sub" style="margin-top:-6px"'+wgLang(q.hint)+'>'+esc(q.hint)+'</p>' : '');
+  else if(q.kind === 'tf') h += '<p class="wq-word">'+esc(q.prompt)+'</p><p class="pd-q"'+wgLang(q.pair)+'>= '+esc(q.pair)+'</p><p class="fd-sub" style="margin-top:0">True or false?</p>';
+  else if(q.kind === 'odd') h += '<p class="pd-q">Which pair is wrong?</p>';
+  else h += '<p class="wq-word"'+wgLang(q.prompt)+'>'+esc(q.prompt)+'</p><p class="fd-sub" style="margin-top:0">Write the phrase from memory: '+esc(wgHint(q.answer))+'</p>';
+  const good = answered && (q.kind === 'type' ? wq.typedOk : q.options[picked].ok);
+  if(q.kind === 'type'){
+    h += '<input type="text" id="wqIn" class="qz-in" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Your answer"'+(answered ? ' readonly' : '')+' value="'+esc(wq.draft || '')+'">'+
+      (answered ? '' : '<button class="btn btn-primary btn-full" data-act="wq-check" style="margin-top:12px">Check</button>');
+  } else {
+    h += '<div class="pd-opts">'+q.options.map(function(o, i){
+      const cls = !answered ? '' : o.ok ? ' right' : i === picked ? ' wrong' : ' dim';
+      return '<button class="pd-opt'+cls+'" data-act="wq-pick" data-i="'+i+'"'+(answered ? ' disabled' : '')+'><span class="k">'+'ABCD'[i]+'</span><span>'+esc(o.t)+'</span></button>';
+    }).join('')+'</div>';
+  }
   if(answered){
-    h += '<div class="wq-fb">'+(q.options[picked].ok ? '<p class="wq-ok">✓ Right</p>' : '<p class="wq-no">Not quite</p>')+wqWordCard(w)+'</div>'+
+    h += '<div class="wq-fb">'+(good ? '<p class="wq-ok">✓ Right</p>' : '<p class="wq-no">Not quite</p>')+wqWordCard(w)+'</div>'+
       '<button class="btn btn-primary btn-full" data-act="wq-next" style="margin-top:14px">'+(wq.i + 1 < wq.qs.length ? 'Next' : 'See the result')+'</button>';
   }
   view.innerHTML = h;
@@ -4491,6 +4552,7 @@ document.addEventListener('input', function(e){
   clearTimeout(crsAns.t); crsAns.t = setTimeout(save, 700);
 });
 document.addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && e.target && e.target.id === 'wqIn'){ e.preventDefault(); const b = document.querySelector('[data-act="wq-check"]') || document.querySelector('[data-act="wq-next"]'); if(b) b.click(); }
   if(e.key === 'Enter' && e.target && e.target.id === 'wgIn'){ e.preventDefault(); const b = document.querySelector('[data-act="wg-check"]') || document.querySelector('[data-act="wg-next"]'); if(b) b.click(); }
   if(e.key === 'Enter' && e.target && e.target.id === 'qzIn'){ e.preventDefault(); const b = document.querySelector('[data-act="qz-check"]'); if(b) b.click(); }
 });
@@ -5435,22 +5497,30 @@ document.addEventListener('click', function(e){
   else if(act==='wq-start'){
     const qs = wqBuild(state.words, WQ_LEN, today(), Math.random);
     if(!qs.length){ toast('Add a few more words first'); return; }
-    wq = {qs:qs, i:0, right:0, picked:null, missed:[], finished:false};
+    wq = {qs:qs, i:0, right:0, picked:null, missed:[], finished:false, graded:{}, draft:''};
     todayView = 'wq'; window.scrollTo(0,0); renderToday();
   }
   else if(act==='wq-close'){ wq = null; todayView = 'main'; window.scrollTo(0,0); renderToday(); }
   else if(act==='wq-pick'){
     if(!wq || wq.picked != null) return;
-    const q = wq.qs[wq.i], i = +btn.getAttribute('data-i'), ok = !!(q.options[i] && q.options[i].ok);
+    const q = wq.qs[wq.i], i = +btn.getAttribute('data-i');
+    if(!q.options) return;
     wq.picked = i;
-    if(ok) wq.right++; else wq.missed.push(q.wid);
-    const w = (state.words || []).find(function(x){ return x.id === q.wid; });
-    if(w) Object.assign(w, wqGrade(w, ok, today()));
-    save(); renderToday();
+    wqAnswer(q, !!(q.options[i] && q.options[i].ok));
+    renderToday();
+  }
+  else if(act==='wq-check'){
+    if(!wq || wq.picked != null) return;
+    const q = wq.qs[wq.i], val = (($('#wqIn') || {}).value || '');
+    if(q.kind !== 'type') return;
+    if(!val.trim()){ toast('Type your answer first'); return; }
+    wq.draft = val; wq.picked = -1; wq.typedOk = wgTypeOk(val, q.answer);
+    wqAnswer(q, wq.typedOk);
+    renderToday();
   }
   else if(act==='wq-next'){
     if(!wq || wq.picked == null) return;
-    wq.i++; wq.picked = null;
+    wq.i++; wq.picked = null; wq.draft = '';
     if(wq.i >= wq.qs.length){
       wq.finished = true;
       wqState().days[today()] = wqBest(wqState().days[today()], wq.right, wq.qs.length);
@@ -5723,6 +5793,7 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click', functio
 document.addEventListener('input', function(e){
   if(e.target && e.target.id === 'libSearch'){ libQuery = e.target.value; paintLibList(); }
   if(e.target && e.target.id === 'tdQuick'){ todoDraft = e.target.value; }
+  if(e.target && e.target.id === 'wqIn' && wq) wq.draft = e.target.value;
 });
 document.addEventListener('keydown', function(e){
   if(e.key === 'Enter' && e.target && e.target.id === 'tdQuick'){

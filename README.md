@@ -116,8 +116,8 @@ Near the top of *Today*: how many workouts you have done this year. **+ Workout*
 
 ## Word test
 
-On top of *Today*: five questions a day, built **only from the words you saved yourself** — in the roulette or typed in by hand.
-Some ask what a word means, some give a sentence with the word missing. A word you get right comes back less often; a wrong one comes back sooner.
+On top of *Today*: fifteen questions a day, built **only from the words you saved yourself** — in the roulette or typed in by hand.
+Six kinds take turns: what a phrase means, which phrase fits a meaning, a sentence with a gap, true or false, which pair is wrong, and writing the phrase from memory. With fewer than fifteen words, a word comes round again, asked another way. A word you get right comes back less often; a wrong one comes back sooner.
 It appears once you have four words. The old mood check-in card is gone; what you answered before stays stored on the device.
 
 ## Word games
