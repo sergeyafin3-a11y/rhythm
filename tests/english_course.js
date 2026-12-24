@@ -116,60 +116,8 @@ const prompts = /CRS_CHECK\s*=\s*\[([\s\S]*?)\];/.exec(html);
 check(!!prompts && (prompts[1].match(/\{p:/g) || []).length === 4, 'the quick speaking check has four prompts');
 check(/speakCheck/.test(body('crsCheckDone')) && !/transcript/.test(JSON.stringify(Object.keys({}))), 'the check stores only the date it was last done');
 check(/Copy for my tutor/.test(body('renderCrsCheckDone')) && /CRS_CHECK\.map/.test(body('crsCheckText')), 'the check copies all four answers');
-// ---------- 6. the lessons themselves ----------
+// ---------- 6. the lessons themselves are checked in tests/ielts.js ----------
 let D = null;
-try{ D = JSON.parse(read(root + '/english/lessons.json')); }catch(e){ fails.push('english/lessons.json is missing or is not valid JSON'); }
-if(D && C){
-  check(D.lessons.length === 6 && D.units.length === 2, 'six lessons in two units, got ' + D.lessons.length + ' / ' + D.units.length);
-  check(D.units[0].lessons.join() === 'l01,l02,l03' && D.units[1].lessons.join() === 'l04,l05,l06', 'three lessons in each unit');
-  const cyr = /[а-яё]/i, terms = {};
-  const p1 = 'intro,warm,words,quiz,read,quiz,write', p2a = 'intro,roulette,recall,read,grammar,gap,speak';
-  D.lessons.forEach(function(l){
-    const id = l.id;
-    check(l.title && l.tag && /^By the end you can/.test(l.goal) && l.n >= 1, id + ': needs a title, tag and a goal that starts "By the end you can"');
-    check(l.sources.length === 2 && l.sources.every(function(x){ return /^https:\/\//.test(x.url) && x.title && x.by && x.min > 0 && /^(6ME|TEWS|Pudding)$/.test(x.kind); }), id + ': two sources with https links');
-    check(l.parts.length === 2, id + ': two parts');
-    check(l.ver === 2, id + ': version 2 (so older saved answers are not mixed with the new steps)');
-    check(!JSON.stringify(l).includes('"t":"task"'), id + ': no Notice it task');
-    check(l.parts[0].steps.filter(function(x){ return x.t === 'quiz'; }).map(function(x){ return x.qs.length; }).join() === '8,10', id + ': an 8-question vocabulary check and a 10-question comprehension quiz');
-    check(l.parts[0].steps.map(function(x){ return x.t; }).join() === p1, id + ': part 1 steps are ' + p1);
-    check(l.parts[1].steps.map(function(x){ return x.t; }).join() === p2a, id + ': part 2 steps are ' + p2a);
-    l.parts.forEach(function(p, pi){ p.steps.forEach(function(st, si){
-      check(st.title, id + ' part ' + (pi + 1) + ' step ' + si + ' has no title');
-      if(st.t === 'words'){
-        check(st.items.length >= 10 && st.items.length <= 12, id + ': 10–12 phrases, got ' + st.items.length);
-        st.items.forEach(function(w){
-          check(w.w && w.ru && w.ex && /^(6ME|TEWS|own|Pudding)$/.test(w.src), id + ': phrase "' + w.w + '" needs w, ru, ex, src');
-          check(cyr.test(w.ru) && !cyr.test(w.w) && !cyr.test(w.ex), id + ': "' + w.w + '" has English text, a Russian gloss');
-          const k = w.w.toLowerCase(); check(!terms[k], id + ': the phrase "' + w.w + '" is also in ' + terms[k]); terms[k] = id;
-        });
-      }
-      if(st.t === 'quiz'){
-        check(st.qs.length >= 8 && st.qs.length <= 10, id + ': 8–10 quiz questions, got ' + st.qs.length);
-        st.qs.forEach(function(q){ check(q.o.length >= 3 && q.o.length <= 4 && q.a === 0 && new Set(q.o).size === q.o.length && q.why && !cyr.test(q.q + q.o.join('')), id + ': quiz question "' + q.q.slice(0, 40) + '" needs three different English options, a=0 and a why'); });
-      }
-      if(st.t === 'gap'){
-        check(st.items.length >= 10 && st.items.length <= 12, id + ': 10–12 gap items, got ' + st.items.length);
-        st.items.forEach(function(g){ check((g.s.match(/___/g) || []).length === 1 && g.a.length >= 1 && g.hint, id + ': gap "' + g.s.slice(0, 40) + '" needs one blank, answers and a hint'); check(g.a.every(function(x){ return C.crsGapOk(x, g.a); }), id + ': every listed answer must be accepted'); });
-      }
-      if(st.t === 'read') check(st.source >= 0 && st.source < l.sources.length && st.how, id + ': a read step points at one of its sources');
-      if(st.t === 'grammar') check(st.text && st.ru && cyr.test(st.ru) && st.ex.length >= 5, id + ': grammar needs text, a Russian version and 5 examples');
-      if(st.t === 'warm') check(st.qs.length === 4 && st.qs.every(function(q){ return /[?.]$/.test(q) && !cyr.test(q); }), id + ': the warm-up has four English questions');
-      if(st.t === 'write') check(st.prompt && st.hint, id + ': write needs a prompt and a hint');
-      if(st.t === 'speak'){
-        const words = st.model.split(/\s+/).length;
-        check(st.targets.length >= 5 && st.targets.length <= 6, id + ': 5–6 speaking targets');
-        check(words >= 70 && words <= 120, id + ': the model answer is 70–120 words, got ' + words);
-        const an = C.speakAnalyze(st.model, st.targets, 0);
-        check(an.missed.length === 0, id + ': the model answer must use every target, missing: ' + an.missed.join('; '));
-      }
-    }); });
-    check(l.parts[1].steps.filter(function(x){ return x.t === 'read'; }).length === 1, id + ': part 2 reads the second source');
-  });
-  check(D.lessons.some(function(l){ return l.sources[0].kind === 'Pudding'; }) && D.lessons.filter(function(l){ return l.sources[0].kind === '6ME'; }).length === 5, 'five BBC 6 Minute English lessons and one from The Pudding');
-  // no big pieces of the BBC pages copied in (a run of 9 or more words from a source file would be flagged by hand; here: the lesson files do not embed transcripts)
-  check(JSON.stringify(D).indexOf('TRANSCRIPT') < 0 && JSON.stringify(D).length < 150000, 'the lessons contain no pasted transcripts');
-}
 check(/Lessons/.test(readme) && /english\/lessons\.json/.test(readme), 'the README mentions the lessons and english/lessons.json');
 // ---------- 7. review fixes ----------
 if(C){
@@ -200,7 +148,7 @@ if(C){
 }
 // the guards that keep a lesson from breaking (checked against the source, since the handlers run inside the app)
 check(/function crsAddWord\([\s\S]*?crsAddWord\.n/.test(html) && /state\.words\.some\(function\(x\)\{ return x\.id === id/.test(body('crsAddWord')), 'new word ids cannot collide (a counter, checked against the list)');
-check(/if\(cr\.part === 2\) spTick\(\)/.test(body('crsPartDone')), 'only part 2 ticks the speaking habit');
+check(/if\(cr\.part === 2 && crsSpeaks\(l\)\) spTick\(\)/.test(body('crsPartDone')), 'only part 2 of a lesson with speaking ticks the speaking habit');
 check(/act==='crs-next'\)\{[\s\S]{0,260}!crsCanNext\(k\.st/.test(html), 'Continue does nothing until the step is complete');
 check(/act==='qz-next'\)\{[\s\S]{0,160}!a\.shown/.test(html) && /act==='qz-pick'\)\{[\s\S]{0,160}a\.shown/.test(html) && /act==='qz-check'\)\{[\s\S]{0,160}a\.shown/.test(html), 'a question can only be answered once and moved on from once');
 check(/s\.part === 2 && !s\.part2Open && !force\) return/.test(body('crsOpen')) && /Math\.min\(p\.step, n - 1\)/.test(body('crsOpen')), 'part 2 stays closed unless forced, and a saved step past the end re-enters at the last step');
@@ -216,15 +164,6 @@ check(/Write at least one answer|at least one/.test(html.slice(html.indexOf("act
 check(/filter\(function\(x\)\{ return x\.kind === 'test' \|\| d\.byId\[x\.id\]; \}\)/.test(body('crsLoad')), 'a lesson id missing from the data is skipped, not a crash');
 check(/a\.t !== k\.st\.t|a\.t !== st\.t/.test(body('renderCrs') + body('renderCrsStep')), 'saved answers belonging to a different kind of step are dropped');
 check(/!a\.qs\.length/.test(body('renderCrsStep')) || /a\.checked = true/.test(body('renderCrsStep')), 'a recall step with too few phrases can still be passed');
-// ---------- 8. content fixes ----------
-if(D){
-  const flat = JSON.stringify(D);
-  ['activates a part of the brain that also reminds', 'snow white and the seven dwarfs was not a failure', 'get into a whole thing right now', 'stop what you\'re doing for a short time', 'huper means beyond', 'made a TV show set in a restaurant', 'were friendly and happy to help'].forEach(function(p){ check(flat.toLowerCase().indexOf(p.toLowerCase()) < 0, 'too close to the BBC text: "' + p + '"'); });
-  D.lessons.forEach(function(l){ l.parts[0].steps.filter(function(s){ return s.t === 'words'; })[0].items.forEach(function(w){ check(!/[()]|\.\.\./.test(w.w), l.id + ': the phrase "' + w.w + '" keeps placeholders that would be saved as a word'); }); });
-  const gapOf = function(lid, rx){ let g = null; D.lessons.find(function(l){ return l.id === lid; }).parts[1].steps.forEach(function(s){ if(s.t === 'gap') s.items.forEach(function(x){ if(rx.test(x.s)) g = x; }); }); return g; };
-  const ok = function(g, ans){ return !!g && C.crsGapOk(ans, g.a); };
-  check(!/twelve of these/.test(JSON.stringify(D.lessons.find(function(l){ return l.id === 'l06'; }).parts[0].steps[0])), 'l06 does not promise twelve phrases from the story');
-}
 // ---------- 9. round two of the review ----------
 if(C){
   const A2 = function(t, tg){ return C.speakAnalyze(t, tg, 0).used.length === 1; };
@@ -232,11 +171,6 @@ if(C){
   check(A2("I don't get it.", ['I get it']) && A2("I didn't get it at all.", ['I get it']) && A2('She drew on her own experience.', ['draw on']) && A2('He rang his mum.', ['ring someone']), 'a negative contraction and irregular verbs do not hide a phrase');
   check(!A2('I feel great. Then I sat down.', ['feel down']) && !A2('I get up at seven.', ['I get it']) && !A2('What sort of person goes out at night?', ['sort out']), 'the wider gap still rejects scattered words');
   check(C.crsGapOk("must've heard", ['must have heard']) && C.crsGapOk("I couldn't be", ['I could not be']) && C.crsGapOk("They've just broken up", ['they have just broken up']), 'spoken contractions are accepted wherever the full form is');
-}
-if(D && C){
-  D.lessons.forEach(function(l){ l.parts[1].steps.forEach(function(s){ if(s.t === 'gap') s.items.forEach(function(g){ check(g.a.every(function(x){ return C.crsGapOk(x, g.a) && C.crsGapOk(x.toUpperCase() + '.', g.a); }), l.id + ': every listed gap answer is accepted by the checker (also in capitals with a full stop): ' + g.s.slice(0, 40)); }); }); });
-  const flat2 = JSON.stringify(D);
-  ['at a photo of their romantic partner', 'workshops encouraging dads and sons', "I'm like a moth to a flame in any", "I know it's a big ask, but"].forEach(function(p){ check(flat2.indexOf(p) < 0, 'still too close to the source: "' + p + '"'); });
 }
 const rc = body('renderCrs');
 check(/a\.t && a\.t !== k\.st\.t/.test(rc), 'answers saved before the step type was recorded are adopted, not wiped');
@@ -279,7 +213,6 @@ check(/crsSync\(/.test((html.split("act==='import-data'")[1] || '').slice(0, 900
 check(/crsSync\(/.test((html.split('state = seed(); state.skin = skin;')[1] || '').slice(0, 700)), 'starting over leaves a course that is already in step with the lessons');
 check(!/a\.ticks|data-k'\) === 'tick'/.test(html), 'the old tick handler of the Notice it step is gone');
 check(!/Before you listen/.test(html), 'the warm-up does not say "listen" (one lesson is an article)');
-if(D){ const l6 = D.lessons.find(function(l){ return l.id === 'l06'; }); check(l6.parts[0].steps.filter(function(x){ return x.t === 'quiz'; })[1].title === 'What did you read?', 'the article lesson asks what she read, not what she heard'); }
 check(/warm-up/i.test(readme) && /new-words check|new words check/i.test(readme), 'the README mentions the warm-up and the new-words check');
 if(fails.length) throw new Error('FAIL:\n  ' + fails.join('\n  '));
 console.log('OK: English lessons');
