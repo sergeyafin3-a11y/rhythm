@@ -45,5 +45,6 @@ ObjC.import('AppKit');
 check($.NSFileManager.defaultManager.fileExistsAtPath(root + '/design/icon.svg'), 'design/icon.svg, the drawing the icons come from, is missing');
 check(/const CACHE = 'ritm-v([89]|\d\d)'/.test(sw), 'the offline cache is bumped so the new icon arrives');
 check(/Noël/.test(readme) && /fifteen themes/i.test(readme), 'the README lists the new themes');
+check(!/\.lv-B2\{[^}]*color:#9A5E1C/.test(html), 'the B2 badge follows the theme, so dark themes can read it');
 if(fails.length) throw new Error('FAIL:\n  ' + fails.join('\n  '));
 console.log('OK: the new icon and five new themes');
