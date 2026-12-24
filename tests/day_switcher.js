@@ -35,11 +35,11 @@ check(/paintedDay !== realToday\(\)/.test(html) && /selDay = null[^\n]*paintHead
 // the screen
 check(/function dayBar\(\)/.test(html) && /dayBar\(\)/.test((/function renderToday\(\)\{[\s\S]*?\n\}\n/.exec(html) || [''])[0]), 'Today shows the day bar');
 const rt = (/function renderToday\(\)\{[\s\S]*?\n\}\n/.exec(html) || [''])[0];
-check(/selDay/.test(rt) && /arcTodayCard\(\)/.test(rt) && /wqTodayCard\(\)/.test(rt) && /tdPlansCard\(\)/.test(rt), 'renderToday knows about the chosen day and still builds the cards');
-check(/if\(!selDay\)\{?[\s\S]{0,200}arcTodayCard\(\)|selDay \? '' : arcTodayCard\(\)|!selDay && /.test(rt), 'the Arc, word-test and to-do cards are shown only on the real today');
-['day-prev', 'day-next', 'day-today', 'arc-cell'].forEach(function(a){ check(new RegExp("act==='" + a + "'").test(html), 'the ' + a + ' action is missing'); });
-check(/class="arc-cell/.test(html) && /data-act="arc-cell"/.test(html), 'the tracker cells are buttons');
-const cellM = /act==='arc-cell'\)\{[\s\S]*?\n  \}\n/.exec(html);
+check(/selDay/.test(rt) && /planCard\(\)/.test(rt) && /wqTodayCard\(\)/.test(rt) && /tdPlansCard\(\)/.test(rt), 'renderToday knows about the chosen day and still builds the cards');
+check(/if\(!selDay\)\{?[\s\S]{0,200}planCard\(\)|selDay \? '' : planCard\(\)|!selDay && /.test(rt), 'the planner, word-test and to-do cards are shown only on the real today');
+['day-prev', 'day-next', 'day-today', 'wk-cell'].forEach(function(a){ check(new RegExp("act==='" + a + "'").test(html), 'the ' + a + ' action is missing'); });
+check(/class="wk-cell/.test(html) && /data-act="wk-cell"/.test(html), 'the tracker cells are buttons');
+const cellM = /act==='wk-cell'\)\{[\s\S]*?\n  \}\n/.exec(html);
 check(!!cellM && /toggleHabit\(/.test(cellM[0]) && /selDay = /.test(cellM[0]) && /selDay = null/.test(cellM[0]), 'tapping a tracker cell goes through toggleHabit for that day and then returns to today');
 check(!!cellM && /realToday\(\)/.test(cellM[0]), 'a tracker cell in the future cannot be ticked');
 check(/\.daybar\{/.test(html), 'the day bar has styles');
@@ -49,14 +49,14 @@ check(!!cellM && /try\{[\s\S]*toggleHabit\(id, null\)[\s\S]*\}\s*finally\s*\{\s*
 check(!!cellM && /ygHabitChanged\(hb\)/.test(cellM[0]) && /fcHabitChanged\(hb\)/.test(cellM[0]), 'a several-ticks-a-day yoga or face-massage habit still runs its own hooks when a square is tapped');
 // found in review
 // the tracker squares are big enough to tap: one row of seven wide buttons under each habit's name, the weekday and the date inside
-const cellCss = /\.arc-cell\{([^}]*)\}/.exec(html), cellsCss = /\.arc-cells\{([^}]*)\}/.exec(html);
+const cellCss = /\.wk-cell\{([^}]*)\}/.exec(html), cellsCss = /\.wk-cells\{([^}]*)\}/.exec(html);
 check(!!cellCss && /min-height:\s*(4[4-9]|[5-9]\d)px/.test(cellCss[0]) && !/width:\s*18px/.test(cellCss[0]), 'a tracker square must be at least 44 px tall and fill its seventh of the row, not be an 18 px dot');
 check(!!cellsCss && /grid-template-columns:\s*repeat\(7,\s*1fr\)/.test(cellsCss[0]), 'the seven squares of a habit share the whole row (grid of 7 equal columns)');
 check(!/\.arc-wrow|\.arc-whead/.test(html), 'the old cramped grid (a name column plus seven 18 px dots) is gone');
 check(/border-radius:\s*min\(12px,\s*calc\(var\(--radius\) - 2px\)\)/.test(cellCss ? cellCss[0] : ''), 'the squares take their roundness from the theme (a sharp theme like Risograph stays sharp)');
-check(/arcWeek\([\s\S]{0,400}r\.weekly \? ' <small>weekly<\/small>'/.test(html), 'a habit that is not daily keeps its “weekly” tag');
+check(/hbWeek\([\s\S]{0,400}r\.weekly \? ' <small>weekly<\/small>'/.test(html), 'a habit that is not daily keeps its “weekly” tag');
 check(/\(c\.today \? ' aria-current="date"' : ''\)/.test(html), 'today’s button is marked aria-current');
-check(/class="arc-cells"/.test(html) && /class="arc-wname"/.test(html) && /<span class="d">/.test(html) && /<span class="n">/.test(html), 'each square shows the weekday letter and the date number');
+check(/class="wk-cells"/.test(html) && /class="wk-name"/.test(html) && /<span class="d">/.test(html) && /<span class="n">/.test(html), 'each square shows the weekday letter and the date number');
 check(!!cellM && /per > 1|perDay \|\| 1\) > 1/.test(cellM[0]), 'a habit that needs several ticks a day is set to done / not done by one tap on a square, not one count at a time');
 const tg = /function toggleHabit\(id, el\)\{[\s\S]*?\n\}\n/.exec(html);
 check(!!tg && /if\(!selDay && doneToday\(\) === todayHabits\(\)\.length\)/.test(tg[0]), 'the “every habit is closed” fanfare is only for the real today, not for a day filled in afterwards');

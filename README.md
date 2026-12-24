@@ -25,7 +25,7 @@ file in, **Commit changes**. The site updates in about a minute.
 
 | Tab | What it does |
 |---|---|
-| Today | The **plans card** at the very top — today’s and tomorrow’s tasks, tick them right there; then the Winter Arc, the **word test** and the habits — grouped into **Morning · Day · Evening**. Every tick sets off a full-screen firework |
+| Today | The **plans card** at the very top — today’s and tomorrow’s tasks, tick them right there; then the workout counter, the planner card, the **word test** and the habits — grouped into **Morning · Day · Evening**. Every tick sets off a full-screen firework |
 | To-do | A **calendar**: a month you page through with the arrows or by swiping, dots on the busy days, and the chosen day’s tasks right under it (new tasks go to that day). Finished tasks drop into a quiet **Archive** (a small button at the bottom; untick one there to bring it back). Tasks that are not habits — a call, an appointment, a bill. Quick-add at the top, optional day and time, grouped into Overdue · Today · Tomorrow · Later · No date |
 | English | **Lessons** — a self-study course with a tutor’s structure: each lesson has two parts of about 20 minutes (the second opens the next day, or press *Do it now*) and is built on real spoken material, a BBC *6 Minute English* episode or a Pudding story plus an *English We Speak* expression, with conversational phrases from it (+ *My words*), a warm-up before the audio, a new-words check, a harder comprehension quiz, 12 gap exercises, a grammar refresh, the roulette as a warm-up and a speaking task with a rough analysis and *Copy for my tutor*. A lesson stays open until it is done; a unit test follows every three lessons; a quick speaking check is always there. **Speak** — the speaking roulette: a topic, a minute, a recording, then the language you could have used. **Saved words** — the phrases you kept from it |
 | Practice | **Driving theory** — the interactive textbook and the official Armenian question bank. **Diction** — six minutes of Russian speech practice a day (warm-up and tongue twisters) |
@@ -69,19 +69,18 @@ Source: the Road Police of Armenia bank ([roadpolice.am](https://roadpolice.am/e
 in Russian. Everything the lessons teach comes from those official answers. Two questions are
 missing an answer in the source PDFs and were left out.
 
-## Winter Arc
+## My 2027 (the planner)
 
-The plan from **4 October to 31 December**. A card at the top of *Today* shows *Day N of 89* and opens the Arc:
-a **habit tracker** — this week as a row of seven day buttons for every habit, and the whole Arc as one square per day, darker when more got done — and the
-**Wednesday check-in**.
+A card near the top of *Today* shows the next small step and opens the planner: **Now** (next steps and three things for the week),
+**Goals** (by area, each with its steps, dates, status and «done when»), **Quarters** (up to four starred goals in each),
+**Review** (the monthly half hour) and **Trackers** (savings, weight, books, speech fillers, balance wheel).
 
-Two habits are added when the Arc starts: *Walk 15–20 minutes* and *Keep a journal*. Both are daily, one tick each. Delete either
-and it stays deleted. Yoga stays the daily base, and the strength comes from the strength-focused yoga classes.
+No goals are written into the app, because the site is public. A plan is loaded from a file (Goals → *Load my plan*) and stays on the phone;
+loading it again keeps what is ticked. Settings → Backup includes it.
 
-**Check-in** (opens from Wednesday until done, two minutes): energy, body, calm and home on a 1–5 scale and one line in your own
-words. It answers with one small focus for next week.
+## Habit week
 
-No points, no streak numbers, no scale and no tape measure — only what was done and how it felt.
+Under the habits: **Habit week** — every habit as a row of seven day buttons, tap to mark or unmark.
 
 ## Speaking roulette
 
@@ -149,14 +148,13 @@ Afterwards: Settings → Theme, and Settings → Typeface.
 ## The habits it starts with
 
 Speak English for a minute · Learn 7 new words (one tick when you have learned them) · Eight glasses of water (one tick when you have drunk them) ·
-Meditate for 5 minutes · Yoga · 20 pages of a book · Face massage · Foot cream · Thigh roller — and, from the Winter Arc,
-Walk · Keep a journal
+Meditate for 5 minutes · Yoga · 20 pages of a book · Face massage · Foot cream · Thigh roller
 
 Each habit belongs to a time of day — Morning, Day or Evening — and the Today list is grouped
 under those three headings. Change it in the habit editor, delete any of them, or add more from
 the library of ready-made habits.
 
-**Your own habit:** *Write my own* asks for a name, an icon (pick one, or **type any emoji** from your phone keyboard), why it matters, the time of day and **how often**: every day, **chosen days** (tick Mon · Wed · Fri, say) or a few times a week on any day. A habit with chosen days appears on Today only on those days and says which; the rest wait under *Not scheduled today* (you can still tick one on an extra day), and a day off never counts against you. In the Winter Arc week a day off is drawn quietly.
+**Your own habit:** *Write my own* asks for a name, an icon (pick one, or **type any emoji** from your phone keyboard), why it matters, the time of day and **how often**: every day, **chosen days** (tick Mon · Wed · Fri, say) or a few times a week on any day. A habit with chosen days appears on Today only on those days and says which; the rest wait under *Not scheduled today* (you can still tick one on an extra day), and a day off never counts against you. In the habit week a day off is drawn quietly.
 
 ## To-do
 
@@ -206,8 +204,7 @@ Settings → Fireworks sound to silence it. It also respects the system
 
 At the top of *Today*, **‹ Today ›** moves between days: press ‹ to go back to yesterday (or further, up to a year) and tick a habit there —
 useful when you did your yoga after midnight and it still belongs to the day before. Only the habits are shown on a past day; tap the
-gold bar, press ›, change the tab or reopen the app to come back to today. In the Winter Arc, **each habit has a row of seven big day
-buttons** (weekday and date inside): tap one to mark or unmark that habit on that day, and it shows up in the tracker at once.
+gold bar, press ›, change the tab or reopen the app to come back to today.
 
 ## When the day turns over
 

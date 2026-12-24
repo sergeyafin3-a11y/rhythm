@@ -1041,7 +1041,7 @@ button.tk-chip.on{ background:var(--accent); border-color:var(--accent); color:v
 .yg-map-row.done{ color:var(--ink-mute); }
 .yg-map-row.now{ font-weight:700; color:var(--accent); }
 .yg-next-line{ margin:6px 0 0; font-size:12px; color:var(--ink-mute); }
-/* a quiet caption under a heading (used by the word test and the Winter Arc) */
+/* a quiet caption under a heading (used by the word test and the planner) */
 .fd-sub{ margin:6px 0 12px; font-size:13px; line-height:1.5; color:var(--ink-mute); }
 /* ---------- Speaking: words and recordings ---------- */
 .tk-take{ grid-template-columns:52px 1fr; }
@@ -1098,34 +1098,61 @@ button.tk-chip.on{ background:var(--accent); border-color:var(--accent); color:v
 .wg-tiles{ display:flex; flex-wrap:wrap; gap:8px; }
 .wg-chip{ padding:10px 14px; border-radius:999px; background:var(--surface); border:var(--border-w) solid var(--line); font-weight:700; font-size:15px; }
 .wg-listen{ display:flex; gap:8px; margin:6px 0 4px; }
-.arc-card{ display:block; width:100%; text-align:left; margin-bottom:20px; padding:15px 16px 16px; border-radius:var(--radius-lg); color:var(--ink);
-  background:linear-gradient(135deg, var(--accent-soft), var(--surface) 70%); border:var(--border-w) solid var(--accent); box-shadow:var(--shadow); }
-.arc-top{ display:flex; align-items:baseline; justify-content:space-between; }
-.arc-top .eyebrow{ margin:0; color:var(--accent); }
-.arc-top .go{ font-size:12.5px; font-weight:700; color:var(--accent); }
-.arc-day{ display:block; margin:6px 0 8px; font-family:var(--font-display); font-weight:var(--display-weight); font-size:22px; line-height:1.2; }
-.arc-card .pbar{ display:block; margin:0 0 8px; }
-.arc-sub{ display:block; font-size:13px; color:var(--ink-soft); }
-.arc-goal{ padding:12px 14px; border-radius:var(--radius); background:var(--surface); border:var(--border-w) solid var(--line); }
-.arc-goal b{ display:block; font-size:14.5px; }
-.arc-goal p{ margin:4px 0 0; font-size:13.5px; line-height:1.5; color:var(--ink-soft); }
-.arc-focus{ border-color:var(--accent); background:var(--accent-soft); }
-.arc-note{ margin:10px 2px 0; font-size:14px; font-style:italic; color:var(--ink-soft); }
-.arc-week{ display:flex; flex-direction:column; padding:14px; border-radius:var(--radius); background:var(--surface); border:var(--border-w) solid var(--line); }
-.arc-habit + .arc-habit{ margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
-.arc-wname{ margin:0 0 9px; font-size:14px; font-weight:700; line-height:1.3; }
-.arc-wname small{ margin-left:4px; font-size:10px; font-weight:700; color:var(--ink-mute); }
-.arc-cells{ display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; }
-.arc-cell{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:48px; padding:4px 0; border:0; border-radius:min(12px, calc(var(--radius) - 2px)); background:var(--surface-2); color:var(--ink-soft); cursor:pointer; }
-.arc-cell .d{ font-size:10px; font-weight:700; letter-spacing:.06em; opacity:.8; }
-.arc-cell .n{ font-size:15px; font-weight:700; line-height:1; }
+.y27-card{ margin-bottom:20px; padding:14px 16px 16px; border-radius:var(--radius-lg); color:var(--ink); background:linear-gradient(135deg, var(--accent-soft), var(--surface) 70%); border:var(--border-w) solid var(--accent); box-shadow:var(--shadow); }
+.y27-top{ display:flex; width:100%; align-items:baseline; justify-content:space-between; margin-bottom:8px; color:var(--ink); }
+.y27-top .eyebrow{ margin:0; color:var(--accent); }
+.y27-top .go{ font-size:12.5px; font-weight:700; color:var(--accent); }
+.y27-big{ margin:4px 0 10px; font-family:var(--font-display); font-weight:var(--display-weight); font-size:21px; line-height:1.25; }
+.y27-card .pbar, .y27-goal .pbar{ display:block; margin:0 0 6px; }
+.y27-sub{ margin:0 0 10px; font-size:12.5px; color:var(--ink-soft); }
+.y27-label{ margin:8px 0 6px; }
+.y27-remind{ display:block; width:100%; text-align:left; margin-top:10px; font-size:13px; font-weight:700; color:var(--accent); }
+.y27-seg{ margin:12px 0 14px; }
+.y27-seg button{ font-size:12px; padding-left:2px; padding-right:2px; }
+.y27-step{ display:flex; align-items:flex-start; gap:10px; padding:10px 12px; margin-bottom:8px; border-radius:var(--radius); background:var(--surface); border:var(--border-w) solid var(--line); }
+.y27-tick{ flex:none; width:28px; height:28px; border-radius:50%; border:2px solid var(--accent); color:var(--accent-ink); font-weight:800; }
+.y27-tick[aria-pressed="true"]{ background:var(--accent); }
+.y27-stext{ flex:1; min-width:0; text-align:left; font-size:14px; line-height:1.4; color:var(--ink); }
+.y27-stext > span{ display:block; }
+.y27-step.done .y27-stext > span{ text-decoration:line-through; color:var(--ink-mute); }
+.y27-of, .y27-due{ display:block; margin-top:3px; font-size:11.5px; color:var(--ink-mute); }
+.y27-due.late{ color:var(--bad); }
+.y27-in{ flex:1; min-width:0; width:100%; padding:8px 10px; border-radius:var(--radius); background:var(--ground); border:var(--border-w) solid var(--line); color:var(--ink); font:inherit; font-size:16px; }
+.y27-text{ width:100%; padding:10px 12px; border-radius:var(--radius); background:var(--ground); border:var(--border-w) solid var(--line); color:var(--ink); font:inherit; font-size:16px; }
+.y27-goal{ padding:12px 14px; margin-bottom:10px; border-radius:var(--radius-lg); background:var(--surface); border:var(--border-w) solid var(--line); }
+.y27-goal.paused{ opacity:.6; }
+.y27-goal.done{ border-color:var(--accent); }
+.y27-goal .y27-step{ background:var(--ground); }
+.y27-ghead{ display:flex; align-items:flex-start; gap:8px; margin-bottom:8px; }
+.y27-gtitle{ flex:1; min-width:0; text-align:left; color:var(--ink); }
+.y27-gtitle b{ display:block; font-size:15px; line-height:1.35; }
+.y27-gtitle small{ display:block; margin-top:2px; font-size:12px; color:var(--ink-mute); }
+.y27-star{ flex:none; font-size:22px; line-height:1; color:var(--gold); padding:0 4px; }
+.y27-when, .y27-note{ margin:8px 0; font-size:13px; line-height:1.5; color:var(--ink-soft); white-space:pre-line; }
+.y27-acts{ display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+.y27-add{ display:flex; gap:8px; margin:10px 0 6px; }
+.y27-row{ display:flex; width:100%; justify-content:space-between; gap:10px; padding:6px 0; border-top:1px solid var(--line); font-size:13.5px; color:var(--ink); text-align:left; }
+.y27-x{ color:var(--ink-mute); font-size:18px; line-height:1; padding:0 6px; }
+.y27-book{ align-items:center; }
+.y27-box{ display:flex; gap:10px; align-items:center; margin:0 0 12px; font-size:14px; }
+.y27-wheel{ display:block; width:100%; max-width:260px; margin:8px auto; }
+.y27-range{ display:grid; grid-template-columns:1fr 110px 22px; gap:8px; align-items:center; margin-bottom:6px; font-size:13px; }
+.y27-range input{ width:100%; accent-color:var(--accent); }
+.wk-week{ display:flex; flex-direction:column; padding:14px; border-radius:var(--radius); background:var(--surface); border:var(--border-w) solid var(--line); }
+.wk-habit + .wk-habit{ margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
+.wk-name{ margin:0 0 9px; font-size:14px; font-weight:700; line-height:1.3; }
+.wk-name small{ margin-left:4px; font-size:10px; font-weight:700; color:var(--ink-mute); }
+.wk-cells{ display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; }
+.wk-cell{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:48px; padding:4px 0; border:0; border-radius:min(12px, calc(var(--radius) - 2px)); background:var(--surface-2); color:var(--ink-soft); cursor:pointer; }
+.wk-cell .d{ font-size:10px; font-weight:700; letter-spacing:.06em; opacity:.8; }
+.wk-cell .n{ font-size:15px; font-weight:700; line-height:1; }
 .rest-habits{ margin:18px 0 0; }
 .rest-habits summary{ cursor:pointer; padding:6px 2px 10px; font-size:13px; font-weight:700; letter-spacing:.04em; color:var(--ink-mute); }
 .rest-habits .list{ opacity:.9; }
-.arc-cell.off{ opacity:.45; }
-.arc-cell.on{ background:var(--accent); color:var(--accent-ink); }
-.arc-cell.today{ box-shadow:0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
-.arc-cell.future{ opacity:.4; cursor:default; }
+.wk-cell.off{ opacity:.45; }
+.wk-cell.on{ background:var(--accent); color:var(--accent-ink); }
+.wk-cell.today{ box-shadow:0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.wk-cell.future{ opacity:.4; cursor:default; }
 .daybar{ display:flex; align-items:stretch; gap:8px; margin:0 0 14px; }
 .daybar-btn{ flex:none; width:44px; border-radius:var(--radius); background:var(--surface); border:var(--border-w) solid var(--line); color:var(--ink); font-size:22px; line-height:1; }
 .daybar-btn:disabled{ opacity:.35; }
@@ -1133,20 +1160,6 @@ button.tk-chip.on{ background:var(--accent); border-color:var(--accent); color:v
 .daybar-mid b{ display:block; font-size:15px; }
 .daybar-mid small{ display:block; margin-top:1px; font-size:11.5px; color:var(--ink-mute); }
 .daybar-mid:not(:disabled){ border-color:var(--accent); background:var(--accent-soft); }
-.arc-heat{ display:grid; grid-template-columns:repeat(auto-fill, minmax(15px, 1fr)); gap:4px; }
-.arc-heat i{ display:block; aspect-ratio:1; border-radius:4px; background:var(--surface-2); }
-.arc-heat i.lf{ background:transparent; box-shadow:inset 0 0 0 1px var(--line); }
-.arc-heat i.l1{ background:var(--accent-soft); }
-.arc-heat i.l2{ background:color-mix(in srgb, var(--accent) 45%, var(--surface)); }
-.arc-heat i.l3{ background:color-mix(in srgb, var(--accent) 75%, var(--surface)); }
-.arc-heat i.l4{ background:var(--accent); }
-.arc-heat i.today{ outline:2px solid var(--ink); outline-offset:1px; }
-.arc-sec{ margin:0 0 18px; }
-.arc-q{ margin:0 0 8px; font-size:14.5px; font-weight:700; line-height:1.4; }
-.arc-scale{ display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; }
-.arc-scale button{ padding:11px 4px; border-radius:var(--radius); font-size:16px; font-weight:700; background:var(--surface); border:var(--border-w) solid var(--line); color:var(--ink); }
-.arc-scale button[aria-pressed="true"]{ border-color:var(--accent); background:var(--accent-soft); color:var(--accent); }
-.arc-text{ width:100%; padding:10px 12px; border-radius:var(--radius); background:var(--surface); border:var(--border-w) solid var(--line); color:var(--ink); font:inherit; }
 .wk-strip{ display:flex; gap:6px; margin:14px 0 0; }
 .wk-strip div{ flex:1; text-align:center; }
 .wk-strip i{
@@ -1491,11 +1504,11 @@ html[data-skin="doodle"]{ font-synthesis:none; background-color:var(--stripe-b);
 [data-skin="doodle"] .tabs-inner{ border-color:var(--line); box-shadow:0 4px 0 rgba(43,49,88,.25); }
 [data-skin="doodle"] .tab{ font-size:12px; letter-spacing:0; text-transform:none; }
 [data-skin="doodle"] .tab[aria-selected="true"]{ background:var(--accent-soft); color:var(--accent); box-shadow:inset 0 0 0 2px var(--line); }
-[data-skin="doodle"] .arc-card{ background-color:var(--surface); background-image:repeating-linear-gradient(90deg, rgba(240,140,180,.55) 0 7px, transparent 7px 14px), repeating-linear-gradient(0deg, rgba(240,140,180,.55) 0 7px, transparent 7px 14px); background-size:100% 14px, 100% 14px; background-repeat:no-repeat; background-position:top left; padding-top:30px; border-color:var(--line); }
-[data-skin="doodle"] .arc-day{ font-size:32px; }
+[data-skin="doodle"] .y27-card{ background-color:var(--surface); background-image:repeating-linear-gradient(90deg, rgba(240,140,180,.55) 0 7px, transparent 7px 14px), repeating-linear-gradient(0deg, rgba(240,140,180,.55) 0 7px, transparent 7px 14px); background-size:100% 14px, 100% 14px; background-repeat:no-repeat; background-position:top left; padding-top:30px; border-color:var(--line); }
+[data-skin="doodle"] .y27-big{ font-size:32px; }
 [data-skin="doodle"] .wq-card{ background-color:var(--surface); background-image:repeating-linear-gradient(90deg, rgba(120,175,230,.55) 0 8px, transparent 8px 16px); background-size:100% 12px; background-repeat:no-repeat; background-position:top left; padding-top:28px; }
 [data-skin="doodle"] .plans{ background-color:var(--surface); background-image:repeating-linear-gradient(90deg, rgba(255,205,70,.65) 0 8px, transparent 8px 16px); background-size:100% 12px; background-repeat:no-repeat; background-position:top left; padding-top:28px; }
-[data-skin="doodle"] .wq-card h3, [data-skin="doodle"] .arc-card h3{ font-size:22px; }
+[data-skin="doodle"] .wq-card h3, [data-skin="doodle"] .y27-card h3{ font-size:22px; }
 [data-skin="doodle"] .decor{ opacity:.5; }
 [data-skin="doodle"] .plans-day b{ font-size:25px; }
 [data-skin="doodle"] .plans-day.tom b{ font-size:21px; }
@@ -1517,9 +1530,9 @@ html[data-skin="doodle"]{ font-synthesis:none; background-color:var(--stripe-b);
 [data-skin="doodle"] .pbar i{ background:repeating-linear-gradient(45deg, var(--accent) 0 8px, #E5588F 8px 16px); border-radius:99px; }
 [data-skin="doodle"] .daybar-btn, [data-skin="doodle"] .daybar-mid{ box-shadow:0 2px 0 var(--line); }
 [data-skin="doodle"] .daybar-btn, [data-skin="doodle"] .daybar-mid:disabled{ border-color:var(--line); }
-[data-skin="doodle"] .arc-cell{ border:2px solid var(--line); }
-[data-skin="doodle"] .arc-cell.future{ border-style:dashed; }
-[data-skin="doodle"] .arc-week, [data-skin="doodle"] .arc-goal, [data-skin="doodle"] .pd-opt:not(.picked):not(.right):not(.wrong){ border-color:var(--line); }
+[data-skin="doodle"] .wk-cell{ border:2px solid var(--line); }
+[data-skin="doodle"] .wk-cell.future{ border-style:dashed; }
+[data-skin="doodle"] .wk-week, [data-skin="doodle"] .y27-goal, [data-skin="doodle"] .pd-opt:not(.picked):not(.right):not(.wrong){ border-color:var(--line); }
 [data-skin="doodle"] .decor{ position:absolute; }
 /* doodle:end */
 /* bloom:css */
@@ -1532,7 +1545,7 @@ html[data-skin="bloom"]::before{ content:''; position:fixed; inset:0; z-index:-1
 [data-skin="bloom"] .top h1{ font-size:34px; line-height:1.02; overflow-wrap:anywhere; }
 [data-skin="bloom"] .top > div{ min-width:0; }
 [data-skin="bloom"] .eyebrow{ letter-spacing:.16em; }
-[data-skin="bloom"] .display, [data-skin="bloom"] .ring-center b, [data-skin="bloom"] .stat b, [data-skin="bloom"] .sheet h2, [data-skin="bloom"] .en-big, [data-skin="bloom"] .rec-title, [data-skin="bloom"] .wq-word, [data-skin="bloom"] .arc-day{ font-variant-numeric:lining-nums; }
+[data-skin="bloom"] .display, [data-skin="bloom"] .ring-center b, [data-skin="bloom"] .stat b, [data-skin="bloom"] .sheet h2, [data-skin="bloom"] .en-big, [data-skin="bloom"] .rec-title, [data-skin="bloom"] .wq-word, [data-skin="bloom"] .y27-big, [data-skin="bloom"] .gym-num b{ font-variant-numeric:lining-nums; }
 [data-skin="bloom"] .num, [data-skin="bloom"] .tk-timer b{ font-variant-numeric:lining-nums tabular-nums; }
 [data-skin="bloom"] .ring-center b{ font-size:42px; }
 [data-skin="bloom"] .ring-side .lead{ font-size:22px; }
@@ -1540,7 +1553,7 @@ html[data-skin="bloom"]::before{ content:''; position:fixed; inset:0; z-index:-1
 [data-skin="bloom"] .rec-title{ font-size:36px; line-height:1.05; }
 [data-skin="bloom"] .sheet h2{ font-size:30px; }
 [data-skin="bloom"] .en-big{ font-size:34px; }
-[data-skin="bloom"] .wq-card h3, [data-skin="bloom"] .arc-card h3{ font-size:23px; }
+[data-skin="bloom"] .wq-card h3, [data-skin="bloom"] .y27-card h3{ font-size:23px; }
 [data-skin="bloom"] .ring-card,
 [data-skin="bloom"] .habit,
 [data-skin="bloom"] .stat,
@@ -3058,17 +3071,20 @@ function sheetAddWord(){
     '<div class="sheet-actions"><button class="btn btn-primary btn-full" data-act="sw-save">Save</button></div>');
 }
 
-/* ---------- Winter Arc: 4 October to 31 December ----------
-   Yoga stays the daily base; two small habits (a walk, a journal); a tracker of what was
-   done day by day, a quiet «day N of 89» and a short check-in every Wednesday. No points,
-   no streak numbers. */
-/* arc:pure */
+/* ---------- Habit days and the habit week ---------- */
+/* week:pure */
+function utcOf(key){ const p = String(key).split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); }
+function keyAdd(key, n){
+  const d = new Date(utcOf(key) + n * 86400000);
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+}
+function mondayOf(key){ return keyAdd(key, -((new Date(utcOf(key)).getUTCDay() + 6) % 7)); }
 /* ---- when a habit is on: the days of the week she chose (0 = Sunday … 6 = Saturday). No list, an empty one or all seven means every day. ---- */
-function arcWeekday(key){ return new Date(arcUtc(key)).getUTCDay(); }
+function weekdayOf(key){ return new Date(utcOf(key)).getUTCDay(); }
 function habitOn(h, key){
   const d = h && h.days;
   if(!d || !d.length || d.length >= 7) return true;
-  return d.map(Number).indexOf(arcWeekday(key)) >= 0;
+  return d.map(Number).indexOf(weekdayOf(key)) >= 0;
 }
 /* counts in the day level: every-day habits and chosen-days habits (on their days); the old «a few a week on any day» does not */
 function habitDaily(h){ return habitFreq(h) === 'days' || ((h && h.weekGoal) || 7) >= 5; }
@@ -3104,182 +3120,441 @@ function emojiOne(s){
   const m = /^(?:\p{Regional_Indicator}{2}|[#*0-9]️?⃣|\p{Extended_Pictographic}[️\u{1F3FB}-\u{1F3FF}]?(?:‍\p{Extended_Pictographic}[️\u{1F3FB}-\u{1F3FF}]?)*)/u.exec(String(s == null ? '' : s).trim());
   return m ? m[0] : '';
 }
-const ARC_START = '2026-10-04', ARC_END = '2026-12-31';
-const ARC_HABITS = [
-  {id:'a-walk',  title:'Walk 15–20 minutes', emoji:'🚶', perDay:1, weekGoal:7, when:'day',     arc:'body', why:''},
-  {id:'a-worry', title:'Keep a journal',     emoji:'📓', perDay:1, weekGoal:7, when:'evening', arc:'head', why:''}
-];
-/* the first version of the Arc had six habits; these four are gone */
-const ARC_GONE = ['a-core', 'a-avoid', 'a-no', 'a-bed'];
-function arcUtc(key){ const p = String(key).split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); }
-function arcDiff(a, b){ return Math.round((arcUtc(b) - arcUtc(a)) / 86400000); }
-function arcKeyAdd(key, n){
-  const d = new Date(arcUtc(key) + n * 86400000);
-  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
-}
-function arcTotal(arc){ return arcDiff(arc.start, arc.end) + 1; }
-function arcDayNo(arc, key){ return arcDiff(arc.start, key) + 1; }
-function arcPhase(arc, key){ const n = arcDayNo(arc, key); return n < 1 ? 'before' : n > arcTotal(arc) ? 'after' : 'in'; }
-function arcMonday(key){ return arcKeyAdd(key, -((new Date(arcUtc(key)).getUTCDay() + 6) % 7)); }
-/* starting: the habits are added once, nothing she has is touched, and one she deletes stays deleted */
-function arcEnsure(st, key){
-  let changed = false;
-  if(!st.arc){
-    if(key > ARC_END) return false;
-    st.arc = {start:ARC_START, end:ARC_END, reviews:{}, seeded:false, simple:true}; changed = true;
-  }
-  if(!st.arc.reviews) st.arc.reviews = {};
-  if(!st.arc.seeded){
-    ARC_HABITS.forEach(function(h){ if(!st.habits.some(function(x){ return x.id === h.id; })) st.habits.push(Object.assign({}, h)); });
-    st.arc.seeded = true; changed = true;
-  }
-  if(arcSimplify(st)) changed = true;
-  return changed;
-}
-/* the first version of the Arc, already on her phone, becomes the simple one — once */
-function arcSimplify(st){
-  if(!st.arc || st.arc.simple) return false;
-  st.habits = st.habits.filter(function(h){ return ARC_GONE.indexOf(h.id) < 0; });
-  ARC_GONE.forEach(function(id){ if(st.log) delete st.log[id]; });
-  st.habits.forEach(function(h){
-    if(h.id === 'a-worry'){ if(/worries/i.test(h.title || '')){ h.title = 'Keep a journal'; h.emoji = '📓'; } h.weekGoal = 7; }
-    if(h.id === 'a-walk') h.weekGoal = 7;
-  });
-  delete st.strength;
-  st.arc.simple = true;
-  return true;
-}
-/* a check-in can be made from Wednesday to Sunday, and not before the fourth day of the Arc */
-function arcCanReview(arc, key){
-  if(arcPhase(arc, key) !== 'in' || arcDayNo(arc, key) < 4) return false;
-  return (new Date(arcUtc(key)).getUTCDay() + 6) % 7 >= 2;
-}
-/* ... and it is due until it has been done */
-function arcReviewDue(arc, key){ return arcCanReview(arc, key) && !arc.reviews[arcMonday(key)]; }
-const ARC_ADVICE = {
-  body:   {title:'Build the core',      text:'Pick a strength-focused yoga class on two days this week, and hold every pose one breath longer than feels comfortable.'},
-  calm:   {title:'Quieter evenings',    text:'Write the evening down in your journal, and next to every worry put one line: “one step I can take” or “let it go”.'},
-  energy: {title:'Protect your energy', text:'Pick one thing that drains you and do less of it this week, and take a short walk after your first meal.'},
-  home:   {title:'One small order',     text:'Choose one corner or one overdue task and give it ten minutes a day; stop when the timer ends, even mid-thought.'},
-  keep:   {title:'Hold the line',       text:'It is going well. Keep the same week and notice what has become easy — that is the progress.'}
-};
-/* what to change next week: the weakest of the four areas */
-function arcFocus(r){
-  const order = ['body', 'calm', 'energy', 'home'];
-  let key = order[0];
-  order.forEach(function(k){ if((r[k] || 0) < (r[key] || 0)) key = k; });
-  if((r[key] || 0) >= 4) key = 'keep';
-  return {key:key, title:ARC_ADVICE[key].title, text:ARC_ADVICE[key].text};
-}
-function arcDone(h, log, key){ return (((log[h.id] || {})[key]) || 0) >= (h.perDay || 1); }
+function hbDone(h, log, key){ return (((log[h.id] || {})[key]) || 0) >= (h.perDay || 1); }
 /* the week that contains `key`, Monday to Sunday, one row per habit */
-function arcWeek(habits, log, key){
-  const mon = arcMonday(key);
+function hbWeek(habits, log, key){
+  const mon = mondayOf(key);
   return habits.filter(function(h){ return !h.archived; }).map(function(h){
     const cells = [];
-    for(let i = 0; i < 7; i++){ const k = arcKeyAdd(mon, i); cells.push({key:k, done:arcDone(h, log, k), future:k > key, today:k === key, off:!habitOn(h, k)}); }
+    for(let i = 0; i < 7; i++){ const k = keyAdd(mon, i); cells.push({key:k, done:hbDone(h, log, k), future:k > key, today:k === key, off:!habitOn(h, k)}); }
     return {id:h.id, title:h.title, emoji:h.emoji, weekly:!habitDaily(h), cells:cells};
   });
 }
-/* how much of the day was done, 0–4; the weekly habit does not count against a day */
-function arcDayLevel(habits, log, key){
-  const hs = habits.filter(function(h){ return !h.archived && habitDaily(h) && habitOn(h, key); });
-  if(!hs.length) return 0;
-  const f = hs.filter(function(h){ return arcDone(h, log, key); }).length / hs.length;
-  return f === 0 ? 0 : f < 0.34 ? 1 : f < 0.67 ? 2 : f < 1 ? 3 : 4;
-}
-function arcHeat(arc, habits, log, key){
-  const out = [], n = arcTotal(arc);
-  for(let i = 0; i < n; i++){ const k = arcKeyAdd(arc.start, i); out.push({key:k, level:k > key ? -1 : arcDayLevel(habits, log, k)}); }
-  return out;
-}
-/* arc:end */
-
-const ARC_REVIEW_Q = [
-  ['energy', 'Energy', 'How was your energy this week?', ['😴', '🥱', '😐', '🙂', '⚡']],
-  ['body',   'Body',   'Do you feel stronger in your body?', ['1', '2', '3', '4', '5']],
-  ['calm',   'Calm',   'How quiet was your mind?', ['1', '2', '3', '4', '5']],
-  ['home',   'Home',   'How much in order are home and tasks?', ['1', '2', '3', '4', '5']]
-];
-let arcDraft = null;
-document.addEventListener('input', function(e){ if(e.target && e.target.id === 'arcNote' && arcDraft) arcDraft.note = e.target.value; });
-function arcState(){ arcEnsure(state, today()); return state.arc || null; }
-function arcTodayCard(){
-  const a = arcState();
-  if(!a) return '';
-  const key = today(), ph = arcPhase(a, key), total = arcTotal(a);
-  if(ph === 'before') return '';
-  const n = Math.min(arcDayNo(a, key), total), pct = Math.round(n / total * 100);
-  const due = arcReviewDue(a, key);
-  return '<button class="arc-card" data-act="arc-open"><span class="arc-top"><span class="eyebrow">❄️ Winter Arc</span><span class="go">Open →</span></span>'+
-    '<span class="arc-day">'+(ph === 'after' ? 'The Arc is finished' : 'Day <b class="num">'+n+'</b> of '+total)+'</span>'+
-    '<span class="pbar"><i style="width:'+pct+'%"></i></span>'+
-    '<span class="arc-sub">'+(due ? '✨ Your Wednesday check-in is ready' : 'Stronger, calmer, lighter by 1 January')+'</span></button>';
-}
-function arcBack(act, label){
+/* week:end */
+function dayShort(k){ const d = toDate(k); return MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate(); }
+function backBtn(act, label){
   return '<button class="backbtn" data-act="'+act+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>'+label+'</button>';
 }
-function renderArc(){
-  const a = arcState();
-  if(!a){ todayView = 'main'; return renderToday(); }
-  const key = today(), total = arcTotal(a), n = Math.min(Math.max(arcDayNo(a, key), 1), total);
-  const habits = activeHabits(), due = arcReviewDue(a, key);
-  let h = arcBack('arc-close', 'Back to today')+
-    '<p class="eyebrow" style="margin:14px 2px 0">❄️ Winter Arc</p>'+
-    '<h2 class="rec-title">Day '+n+' of '+total+'</h2>'+
-    '<div class="pbar" style="margin:10px 0 4px"><i style="width:'+Math.round(n / total * 100)+'%"></i></div>'+
-    '<p class="fd-sub" style="margin-top:6px">'+arcFmt(a.start)+' → '+arcFmt(a.end)+'. Yoga stays the base of every day.</p>';
-  /* the week */
-  h += '<div class="section-head"><p class="eyebrow">This week</p></div><p class="fd-sub" style="margin-top:-4px">Tap a day to mark or unmark it.</p><div class="arc-week">'+
-    arcWeek(habits, state.log, key).map(function(r){
-      return '<div class="arc-habit"><p class="arc-wname">'+esc(r.emoji || '⭐️')+' '+esc(r.title)+(r.weekly ? ' <small>weekly</small>' : '')+'</p><div class="arc-cells">'+
+function renderWeek(){
+  const key = today();
+  view.innerHTML = backBtn('wk-close', 'Back to today')+
+    '<h2 class="rec-title">Habit week</h2><p class="fd-sub">Tap a day to mark or unmark it.</p><div class="wk-week">'+
+    hbWeek(activeHabits(), state.log, key).map(function(r){
+      return '<div class="wk-habit"><p class="wk-name">'+esc(r.emoji || '⭐️')+' '+esc(r.title)+(r.weekly ? ' <small>weekly</small>' : '')+'</p><div class="wk-cells">'+
         r.cells.map(function(c, i){
-          return '<button type="button" class="arc-cell'+(c.done ? ' on' : '')+(c.today ? ' today' : '')+(c.future ? ' future' : '')+(c.off ? ' off' : '')+'" data-act="arc-cell" data-id="'+esc(r.id)+'" data-d="'+c.key+'"'+(c.future ? ' disabled' : '')+(c.today ? ' aria-current="date"' : '')+
-            ' aria-label="'+esc(r.title)+', '+esc(arcFmt(c.key))+(c.done ? ', done' : '')+'"><span class="d">'+WSHORT[i]+'</span><span class="n">'+(+c.key.slice(8))+'</span></button>';
+          return '<button type="button" class="wk-cell'+(c.done ? ' on' : '')+(c.today ? ' today' : '')+(c.future ? ' future' : '')+(c.off ? ' off' : '')+'" data-act="wk-cell" data-id="'+esc(r.id)+'" data-d="'+c.key+'"'+(c.future ? ' disabled' : '')+(c.today ? ' aria-current="date"' : '')+
+            ' aria-label="'+esc(r.title)+', '+esc(dayShort(c.key))+(c.done ? ', done' : '')+'"><span class="d">'+WSHORT[i]+'</span><span class="n">'+(+c.key.slice(8))+'</span></button>';
         }).join('')+'</div></div>';
     }).join('')+'</div>';
-  /* the whole Arc */
-  h += '<div class="section-head"><p class="eyebrow">The whole Arc</p></div><div class="arc-heat">'+
-    arcHeat(a, habits, state.log, key).map(function(c){
-      return '<i class="l'+(c.level < 0 ? 'f' : c.level)+(c.key === key ? ' today' : '')+'" title="'+esc(arcFmt(c.key))+'"></i>';
-    }).join('')+'</div><p class="fd-sub">Every square is a day; the darker, the more of it you did.</p>';
-  /* the check-in */
-  const last = Object.keys(a.reviews).sort().pop(), lr = last && a.reviews[last];
-  h += '<div class="section-head"><p class="eyebrow">Wednesday check-in</p></div>';
-  if(due) h += '<button class="btn btn-primary btn-full" data-act="arc-review">Start the check-in · 2 minutes</button>';
-  else {
-    if(lr){ const f = arcFocus(lr); h += '<article class="arc-goal"><b>Last time: '+esc(f.title)+'</b><p>'+esc(f.text)+'</p>'+(lr.note ? '<p class="arc-note">“'+esc(lr.note)+'”</p>' : '')+'</article>'; }
-    if(arcCanReview(a, key)) h += '<button class="btn btn-ghost btn-full" data-act="arc-review" style="margin-top:10px">'+(lr ? 'Check in again' : 'Check in now')+'</button>'+
-      '<p class="fd-sub">It opens by itself on Wednesday.</p>';
-    else h += '<p class="fd-sub">The check-in opens on Wednesday, so there is a week to look back on.</p>';
+}
+
+/* ---------- The 2027 planner: goals, their small steps, a weekly and monthly look ----------
+   No goals live in the code: the site is public. The plan is loaded from a file and stays on the phone. */
+/* plan:pure */
+const PL_AREAS = [
+  ['health', '🌿', 'Health & feelings'], ['work', '💼', 'Work & career'], ['money', '💰', 'Money'], ['love', '❤️', 'Relationships'],
+  ['friends', '🫶', 'Friends'], ['growth', '📚', 'Self-growth'], ['rest', '✈️', 'Rest & hobbies'], ['home', '🏡', 'Home & papers']
+];
+const PL_STATUS = [['todo', 'Not started'], ['doing', 'In progress'], ['done', 'Done'], ['paused', 'Paused']];
+const PL_FOCUS_MAX = 4;
+function plNew(){ return {goals:[], targets:{}, weeks:{}, months:{}, wheels:[], books:[], savings:[], weights:[], fillers:[]}; }
+function plEnsure(st){
+  const fresh = plNew();
+  if(!st.plan) st.plan = fresh;
+  Object.keys(fresh).forEach(function(k){ if(!st.plan[k]) st.plan[k] = fresh[k]; });
+  return st.plan;
+}
+function plProgress(g){
+  const total = (g.steps || []).length, done = (g.steps || []).filter(function(s){ return s.done; }).length;
+  const pct = g.status === 'done' ? 100 : total ? Math.round(done / total * 100) : 0;
+  return {done:done, total:total, pct:pct};
+}
+function plAll(goals){
+  let done = 0, total = 0;
+  goals.forEach(function(g){ if(g.status === 'paused') return; const p = plProgress(g); total += p.total; done += g.status === 'done' ? p.total : p.done; });
+  return {done:done, total:total, pct:total ? Math.round(done / total * 100) : 0};
+}
+function plQuarter(date){ return date ? Math.floor((Number(String(date).slice(5, 7)) - 1) / 3) + 1 : 0; }
+function plByDate(a, b){ return String(a || '9999').localeCompare(String(b || '9999')); }
+/* one next step for each open goal, the soonest first; a starred goal wins a tie */
+function plNext(goals, n){
+  const out = [];
+  goals.forEach(function(g){
+    if(g.status === 'done' || g.status === 'paused') return;
+    const step = (g.steps || []).filter(function(s){ return !s.done; }).sort(function(a, b){ return plByDate(a.due, b.due); })[0];
+    if(step) out.push({goal:g, step:step});
+  });
+  return out.sort(function(a, b){ return plByDate(a.step.due, b.step.due) || (b.goal.focus ? 1 : 0) - (a.goal.focus ? 1 : 0); }).slice(0, n);
+}
+/* a star for the quarter the goal ends in, never more than four of them */
+function plToggleFocus(goals, id){
+  const g = goals.find(function(x){ return x.id === id; });
+  if(!g) return false;
+  if(g.focus){ g.focus = false; return true; }
+  const q = plQuarter(g.due);
+  if(goals.filter(function(x){ return x.focus && x.status !== 'done' && plQuarter(x.due) === q; }).length >= PL_FOCUS_MAX) return false;
+  g.focus = true; return true;
+}
+function plText(v, max){ return String(v == null ? '' : v).slice(0, max || 400); }
+function plDate(v){ return /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : ''; }
+/* loading a plan file: goals are matched by id, so what is ticked stays ticked; the count, or null for a wrong file */
+function plImport(plan, data){
+  if(!data || data.format !== 'rhythm-plan' || !Array.isArray(data.goals)) return null;
+  let n = 0;
+  data.goals.forEach(function(g, gi){
+    if(!g || !g.title) return;
+    const id = plText(g.id || 'g' + gi, 60).replace(/[^\w-]/g, '') || 'g' + gi;
+    const old = plan.goals.find(function(x){ return x.id === id; });
+    const area = PL_AREAS.some(function(a){ return a[0] === g.area; }) ? g.area : 'home';
+    const steps = (Array.isArray(g.steps) ? g.steps : []).filter(function(s){ return s && s.title; }).map(function(s, si){
+      const sid = plText(s.id || id + '-' + si, 60).replace(/[^\w-]/g, '') || id + '-' + si;
+      const was = old && old.steps.find(function(x){ return x.id === sid; });
+      return {id:sid, title:plText(s.title), due:plDate(s.due), done:was ? was.done : !!s.done};
+    });
+    /* steps she added by hand to this goal stay */
+    if(old) old.steps.forEach(function(s){ if(s.own && !steps.some(function(x){ return x.id === s.id; })) steps.push(s); });
+    const next = {id:id, area:area, title:plText(g.title, 160), done_when:plText(g.done_when), note:plText(g.note, 800), due:plDate(g.due),
+      tracker:['savings', 'weight', 'books', 'speech'].indexOf(g.tracker) >= 0 ? g.tracker : '',
+      status:old ? old.status : 'todo', focus:old ? old.focus : false, steps:steps};
+    if(old) plan.goals[plan.goals.indexOf(old)] = next; else plan.goals.push(next);
+    n++;
+  });
+  const t = data.targets || {};
+  ['savings', 'books', 'weight'].forEach(function(k){ if(isFinite(t[k]) && t[k] !== null) plan.targets[k] = Number(t[k]); });
+  if(t.currency) plan.targets.currency = plText(t.currency, 8);
+  return n;
+}
+function plLastSunday(key){
+  const p = String(key).split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+  return d.getUTCDay() === 0 && new Date(d.getTime() + 7 * 86400000).getUTCMonth() !== d.getUTCMonth();
+}
+/* the balance wheel as polygon points; scores are 1–10 */
+function plWheel(scores, c, r){
+  return scores.map(function(v, i){
+    const a = Math.PI * 2 * i / scores.length - Math.PI / 2, len = r * v / 10;
+    return (c + Math.cos(a) * len).toFixed(1) + ',' + (c + Math.sin(a) * len).toFixed(1);
+  }).join(' ');
+}
+/* plan:end */
+
+let plTab = 'now', plOpen = {}, plWheelDraft = null;
+function plState(){ return plEnsure(state); }
+function plArea(k){ return PL_AREAS.find(function(a){ return a[0] === k; }) || PL_AREAS[7]; }
+function plLang(s){ return /[а-яё]/i.test(String(s)) ? ' lang="ru"' : ''; }
+function plDue(s){
+  if(!s.due) return '';
+  const late = !s.done && s.due < realToday();
+  return '<small class="y27-due'+(late ? ' late' : '')+'">'+dayShort(s.due)+(s.due.slice(0, 4) !== realToday().slice(0, 4) ? ' ’' + s.due.slice(2, 4) : '')+(late ? ' · move it or do it' : '')+'</small>';
+}
+function plStepRow(g, s, showGoal){
+  return '<div class="y27-step'+(s.done ? ' done' : '')+'"><button class="y27-tick" data-act="pl-step" data-g="'+esc(g.id)+'" data-s="'+esc(s.id)+'" aria-pressed="'+(s.done ? 'true' : 'false')+'" aria-label="Done: '+esc(s.title)+'">'+(s.done ? '✓' : '')+'</button>'+
+    '<button class="y27-stext" data-act="pl-edit-step" data-g="'+esc(g.id)+'" data-s="'+esc(s.id)+'"><span'+plLang(s.title)+'>'+esc(s.title)+'</span>'+
+    (showGoal ? '<small class="y27-of"'+plLang(g.title)+'>'+plArea(g.area)[1]+' '+esc(g.title)+'</small>' : '')+plDue(s)+'</button></div>';
+}
+/* what the calendar asks for today */
+function plReminders(key){
+  const out = [], d = new Date(utcOf(key));
+  if(d.getUTCDay() === 0) out.push(plLastSunday(key) ? ['review', '🗓 Monthly review · 30 minutes'] : ['now', '🗓 Weekly review · 10 minutes: your 3 things for the week']);
+  const md = key.slice(5);
+  if((md >= '06-23' && md <= '06-30') || (md >= '12-24' && md <= '12-31')) out.push(['track', '🎡 Draw your balance wheel']);
+  return out;
+}
+function planCard(){
+  const p = plState(), all = plAll(p.goals), next = plNext(p.goals, 1)[0];
+  let h = '<section class="y27-card"><button class="y27-top" data-act="pl-open" data-t="now"><span class="eyebrow">🎯 My 2027</span><span class="go">Open →</span></button>';
+  if(!p.goals.length){
+    return h + '<p class="y27-big">Your year, in small steps</p><button class="btn btn-primary btn-full" data-act="pl-open" data-t="goals">Start the planner</button></section>';
   }
+  h += '<span class="pbar"><i style="width:'+all.pct+'%"></i></span><p class="y27-sub">'+all.done+' of '+all.total+' steps done</p>';
+  if(next) h += '<p class="eyebrow y27-label">Next small step</p>'+plStepRow(next.goal, next.step, true);
+  else h += '<p class="y27-big">Every step is ticked ✨</p>';
+  const week = p.weeks[mondayOf(today())];
+  if(week && week.some(function(x){ return x.t; })){
+    h += '<p class="eyebrow y27-label">This week</p>'+week.map(function(x, i){
+      return x.t ? '<div class="y27-step'+(x.done ? ' done' : '')+'"><button class="y27-tick" data-act="pl-week" data-i="'+i+'" aria-pressed="'+(x.done ? 'true' : 'false')+'" aria-label="Done">'+(x.done ? '✓' : '')+'</button><span class="y27-stext"><span'+plLang(x.t)+'>'+esc(x.t)+'</span></span></div>' : '';
+    }).join('');
+  }
+  plReminders(realToday()).forEach(function(r){ h += '<button class="y27-remind" data-act="pl-open" data-t="'+r[0]+'">'+r[1]+' →</button>'; });
+  return h + '</section>';
+}
+const PL_TABS = [['now', 'Now'], ['goals', 'Goals'], ['year', 'Quarters'], ['review', 'Review'], ['track', 'Trackers']];
+function renderPlan(){
+  const p = plState();
+  let h = backBtn('pl-close', 'Back to today')+'<h2 class="rec-title">My 2027</h2>'+
+    '<div class="seg y27-seg" role="tablist">'+PL_TABS.map(function(t){ return '<button role="tab" data-act="pl-tab" data-t="'+t[0]+'" aria-selected="'+(plTab === t[0])+'">'+t[1]+'</button>'; }).join('')+'</div>';
+  h += plTab === 'goals' ? plGoalsView(p) : plTab === 'year' ? plYearView(p) : plTab === 'review' ? plReviewView(p) : plTab === 'track' ? plTrackView(p) : plNowView(p);
   view.innerHTML = h;
 }
-function arcFmt(k){ const d = toDate(k); return MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate(); }
-function renderArcReview(){
-  const a = arcState();
-  if(!a){ todayView = 'main'; return renderToday(); }
-  const d = arcDraft || (arcDraft = {week: arcMonday(today())});
-  if(d.saved){
-    const f = arcFocus(d.saved);
-    return void (view.innerHTML = arcBack('arc-close', 'Back to today')+
-      '<p class="eyebrow" style="margin:14px 2px 0">Wednesday check-in · done</p><h2 class="rec-title">Next week</h2>'+
-      '<article class="arc-goal arc-focus"><b>'+esc(f.title)+'</b><p>'+esc(f.text)+'</p></article>'+
-      (d.saved.note ? '<p class="arc-note">“'+esc(d.saved.note)+'”</p>' : '')+
-      '<button class="btn btn-primary btn-full" data-act="arc-close" style="margin-top:14px">Done</button>');
+function plNowView(p){
+  const next = plNext(p.goals, 5), all = plAll(p.goals), mon = mondayOf(today()), week = p.weeks[mon] || [];
+  let h = '';
+  if(!p.goals.length) return '<div class="empty"><div style="font-size:40px">🎯</div><p>Nothing here yet.<br>Load your plan file, or add your first goal.</p><button class="btn btn-primary" data-act="pl-load">Load my plan</button> <button class="btn" data-act="pl-goal">+ Add a goal</button></div>';
+  h += '<section class="wq-card"><p class="eyebrow">Your year so far</p><h3>'+all.pct+'% · '+all.done+' of '+all.total+' steps</h3><span class="pbar"><i style="width:'+all.pct+'%"></i></span></section>';
+  h += '<div class="section-head"><p class="eyebrow">Next small steps</p></div>'+(next.length ? next.map(function(x){ return plStepRow(x.goal, x.step, true); }).join('') : '<p class="fd-sub">Every step is ticked ✨</p>');
+  h += '<div class="section-head"><p class="eyebrow">Three things this week</p></div>';
+  for(let i = 0; i < 3; i++){
+    const x = week[i] || {t:'', done:false};
+    h += '<div class="y27-step'+(x.done ? ' done' : '')+'"><button class="y27-tick" data-act="pl-week" data-i="'+i+'" aria-pressed="'+(x.done ? 'true' : 'false')+'" aria-label="Done">'+(x.done ? '✓' : '')+'</button>'+
+      '<input type="text" class="y27-in" data-pl-week="'+i+'" maxlength="140" placeholder="Thing '+(i + 1)+'" value="'+esc(x.t)+'"></div>';
   }
-  const pick = function(k, v){ return d[k] === v ? 'true' : 'false'; };
-  let h = arcBack('arc-open', 'Winter Arc')+'<p class="eyebrow" style="margin:14px 2px 0">Wednesday check-in</p><h2 class="rec-title">How was the week?</h2>'+
-    '<p class="fd-sub">Two minutes. Tap what is closest — there are no right answers.</p>';
-  ARC_REVIEW_Q.forEach(function(q){
-    h += '<section class="arc-sec"><p class="arc-q">'+q[2]+'</p><div class="arc-scale">'+q[3].map(function(e, i){
-      return '<button type="button" data-act="arc-set" data-k="'+q[0]+'" data-v="'+(i + 1)+'" aria-pressed="'+pick(q[0], i + 1)+'">'+e+'</button>';
-    }).join('')+'</div></section>';
+  return h + '<p class="fd-sub">Dates here are soft. If a week goes wrong, move the date and carry on.</p>';
+}
+function plGoalCard(g){
+  const pr = plProgress(g), open = !!plOpen[g.id];
+  let h = '<article class="y27-goal'+(g.status === 'paused' ? ' paused' : '')+(g.status === 'done' ? ' done' : '')+'">'+
+    '<div class="y27-ghead"><button class="y27-gtitle" data-act="pl-toggle" data-g="'+esc(g.id)+'" aria-expanded="'+open+'"><b'+plLang(g.title)+'>'+esc(g.title)+'</b>'+
+    '<small>'+(PL_STATUS.find(function(s){ return s[0] === g.status; }) || PL_STATUS[0])[1]+(g.due ? ' · by '+dayShort(g.due) : '')+(pr.total ? ' · '+pr.done+'/'+pr.total : '')+'</small></button>'+
+    '<button class="y27-star" data-act="pl-focus" data-g="'+esc(g.id)+'" aria-pressed="'+(g.focus ? 'true' : 'false')+'" aria-label="Focus this quarter">'+(g.focus ? '★' : '☆')+'</button></div>'+
+    '<span class="pbar"><i style="width:'+pr.pct+'%"></i></span>';
+  if(open){
+    if(g.done_when) h += '<p class="y27-when"'+plLang(g.done_when)+'><b>Done when:</b> '+esc(g.done_when)+'</p>';
+    if(g.note) h += '<p class="y27-note"'+plLang(g.note)+'>'+esc(g.note)+'</p>';
+    h += (g.steps || []).map(function(s){ return plStepRow(g, s, false); }).join('');
+    h += '<div class="y27-acts"><button class="btn btn-sm" data-act="pl-edit-step" data-g="'+esc(g.id)+'">+ Step</button><button class="btn btn-sm btn-ghost" data-act="pl-goal" data-g="'+esc(g.id)+'">Edit goal</button></div>';
+  }
+  return h + '</article>';
+}
+function plGoalsView(p){
+  let h = '<div class="y27-acts"><button class="btn btn-sm btn-primary" data-act="pl-goal">+ Add a goal</button><button class="btn btn-sm" data-act="pl-load">Load my plan</button></div>';
+  if(!p.goals.length) return h + '<p class="fd-sub">Your goals will appear here, area by area.</p>';
+  PL_AREAS.forEach(function(a){
+    const list = p.goals.filter(function(g){ return g.area === a[0]; });
+    if(list.length) h += '<div class="section-head"><p class="eyebrow">'+a[1]+' '+a[2]+'</p></div>'+list.map(plGoalCard).join('');
   });
-  h += '<section class="arc-sec"><p class="arc-q">One line, in your own words: what do you want to change next week?</p>'+
-    '<textarea id="arcNote" rows="3" class="arc-text" placeholder="e.g. A longer walk at the weekend">'+esc(d.note || '')+'</textarea></section>'+
-    '<button class="btn btn-primary btn-full" data-act="arc-save">Save the check-in</button>';
-  view.innerHTML = h;
+  return h;
+}
+function plYearView(p){
+  const names = ['January – March', 'April – June', 'July – September', 'October – December'];
+  let h = '<p class="fd-sub">Star up to '+PL_FOCUS_MAX+' goals in a quarter: those are the ones that matter most then.</p>';
+  for(let q = 1; q <= 4; q++){
+    const goals = p.goals.filter(function(g){ return g.status !== 'paused' && (plQuarter(g.due) === q || (g.steps || []).some(function(s){ return plQuarter(s.due) === q; })); })
+      .sort(function(a, b){ return (b.focus ? 1 : 0) - (a.focus ? 1 : 0) || plByDate(a.due, b.due); });
+    h += '<div class="section-head"><p class="eyebrow">Q'+q+' · '+names[q - 1]+'</p></div>';
+    h += goals.length ? goals.map(function(g){
+      const steps = (g.steps || []).filter(function(s){ return plQuarter(s.due) === q; });
+      return '<article class="y27-goal"><div class="y27-ghead"><span class="y27-gtitle"><b'+plLang(g.title)+'>'+plArea(g.area)[1]+' '+esc(g.title)+'</b></span>'+
+        '<button class="y27-star" data-act="pl-focus" data-g="'+esc(g.id)+'" aria-pressed="'+(g.focus ? 'true' : 'false')+'" aria-label="Focus this quarter">'+(g.focus ? '★' : '☆')+'</button></div>'+
+        steps.map(function(s){ return plStepRow(g, s, false); }).join('')+'</article>';
+    }).join('') : '<p class="fd-sub">Nothing planned.</p>';
+  }
+  return h;
+}
+const PL_MONTH_CHECKS = [['ticks', 'Tick what got done'], ['numbers', 'Write down the numbers in Trackers'], ['papers', 'Check where each document stands'], ['books', 'Books: where am I?'], ['next', 'Choose next month’s goals']];
+function plReviewView(p){
+  const m = today().slice(0, 7), rec = p.months[m] || {checks:{}, note:''};
+  return '<section class="wq-card"><p class="eyebrow">Every Sunday · 10 minutes</p><h3>Write down 3 main things for the week</h3><button class="btn btn-full" data-act="pl-tab" data-t="now">Open this week</button></section>'+
+    '<section class="wq-card"><p class="eyebrow">Last Sunday of the month · 30 minutes</p><h3>'+MONTHS[Number(m.slice(5)) - 1]+'</h3>'+
+    PL_MONTH_CHECKS.map(function(c){
+      const on = !!rec.checks[c[0]];
+      return '<div class="y27-step'+(on ? ' done' : '')+'"><button class="y27-tick" data-act="pl-check" data-k="'+c[0]+'" aria-pressed="'+on+'" aria-label="'+c[1]+'">'+(on ? '✓' : '')+'</button><span class="y27-stext"><span>'+c[1]+'</span></span></div>';
+    }).join('')+
+    '<textarea class="y27-text" rows="3" data-pl-note placeholder="Next month I will…">'+esc(rec.note || '')+'</textarea></section>';
+}
+function plNum(n){ return Number(n).toLocaleString('en-GB'); }
+function plTrackRow(kind, i, label){ return '<div class="y27-row"><span>'+label+'</span><button class="y27-x" data-act="pl-del-row" data-k="'+kind+'" data-i="'+i+'" aria-label="Remove">×</button></div>'; }
+function plPaused(p, tracker){ const g = p.goals.filter(function(x){ return x.tracker === tracker; }); return g.length > 0 && g.every(function(x){ return x.status === 'paused'; }); }
+function plTrackView(p){
+  const t = p.targets, cur = t.currency ? ' ' + esc(t.currency) : '';
+  let h = '';
+  /* savings: the latest balance against the target */
+  const sv = p.savings.slice().sort(function(a, b){ return plByDate(a.date, b.date); }), bal = sv.length ? sv[sv.length - 1].v : 0;
+  h += '<section class="wq-card"><p class="eyebrow">💰 Savings</p><h3>'+plNum(bal)+cur+(t.savings ? ' of '+plNum(t.savings) : '')+'</h3>'+
+    (t.savings ? '<span class="pbar"><i style="width:'+Math.min(100, Math.round(bal / t.savings * 100))+'%"></i></span><p class="fd-sub">By the end of this quarter: '+plNum(Math.round(t.savings * plQuarter(today()) / 4))+cur+'.</p>' : '')+
+    '<div class="y27-add"><input type="number" inputmode="decimal" class="y27-in" id="plSav" placeholder="Balance today"><button class="btn btn-sm" data-act="pl-add" data-k="savings">Save</button></div>'+
+    p.savings.map(function(r, i){ return plTrackRow('savings', i, dayShort(r.date)+' · '+plNum(r.v)+cur); }).join('')+'</section>';
+  /* weight, only while its goal is on */
+  if(!plPaused(p, 'weight')){
+    const w = p.weights, diff = w.length > 1 ? Math.round((w[w.length - 1].v - w[0].v) * 10) / 10 : 0;
+    h += '<section class="wq-card"><p class="eyebrow">⚖️ Weight, once a month</p><h3>'+(w.length ? w[w.length - 1].v+' kg'+(w.length > 1 ? ' · '+(diff > 0 ? '+' : '')+diff+' since the start' : ' · start') : 'Write the starting number')+'</h3>'+
+      (t.weight ? '<p class="fd-sub">The aim: '+t.weight+' kg.</p>' : '')+
+      '<div class="y27-add"><input type="number" inputmode="decimal" step="0.1" class="y27-in" id="plKg" placeholder="kg"><button class="btn btn-sm" data-act="pl-add" data-k="weights">Save</button></div>'+
+      w.map(function(r, i){ return plTrackRow('weights', i, dayShort(r.date)+' · '+r.v+' kg'); }).join('')+'</section>';
+  }
+  /* books */
+  h += '<section class="wq-card"><p class="eyebrow">📚 Books</p><h3>'+p.books.filter(function(b){ return b.retold && b.discussed && b.ideas && b.date; }).length+(t.books ? ' of '+t.books : '')+' closed</h3>'+
+    '<p class="fd-sub">A book is closed when it is finished, you wrote 3 ideas and 1 question, retold it aloud for 2 minutes and talked it over.</p>'+
+    p.books.map(function(b, i){ return '<button class="y27-row y27-book" data-act="pl-book" data-i="'+i+'"><span'+plLang(b.title)+'>'+esc(b.title)+(b.rating ? ' · '+'★'.repeat(b.rating) : '')+'</span><span>'+(b.retold && b.discussed && b.ideas && b.date ? '✓' : 'open →')+'</span></button>'; }).join('')+
+    '<button class="btn btn-sm" data-act="pl-book">+ Book</button></section>';
+  /* speech: fillers in a two-minute recording, once a month */
+  const f = p.fillers, now = f.length ? f[f.length - 1].v : null;
+  h += '<section class="wq-card"><p class="eyebrow">🎙 Speech: fillers in a 2-minute recording</p><h3>'+(f.length ? now+' now · '+f[0].v+' at the start' : 'Record 2 minutes, count the “um”s')+'</h3>'+
+    (f.length > 1 ? '<p class="fd-sub">The aim is half of the start: '+Math.floor(f[0].v / 2)+'.'+(now <= f[0].v / 2 ? ' You are there ✨' : '')+'</p>' : '')+
+    '<div class="y27-add"><input type="number" inputmode="numeric" class="y27-in" id="plFill" placeholder="How many"><button class="btn btn-sm" data-act="pl-add" data-k="fillers">Save</button></div>'+
+    f.map(function(r, i){ return plTrackRow('fillers', i, dayShort(r.date)+' · '+r.v); }).join('')+'</section>';
+  /* the balance wheel */
+  const last = p.wheels[p.wheels.length - 1], draft = plWheelDraft || (plWheelDraft = last ? last.v.slice() : PL_AREAS.map(function(){ return 5; }));
+  h += '<section class="wq-card"><p class="eyebrow">🎡 Balance wheel · end of June and December</p>'+plWheelSvg(draft, p.wheels.length ? p.wheels[0].v : null)+
+    PL_AREAS.map(function(a, i){ return '<label class="y27-range"><span>'+a[1]+' '+a[2]+'</span><input type="range" min="1" max="10" value="'+draft[i]+'" data-pl-wheel="'+i+'"><b>'+draft[i]+'</b></label>'; }).join('')+
+    '<button class="btn btn-full" data-act="pl-wheel">Save this wheel</button>'+
+    p.wheels.map(function(r, i){ return plTrackRow('wheels', i, dayShort(r.date)+' · average '+(r.v.reduce(function(a, b){ return a + b; }, 0) / r.v.length).toFixed(1)); }).join('')+'</section>';
+  return h;
+}
+function plWheelSvg(v, first){
+  const rings = [2, 4, 6, 8, 10].map(function(n){ return '<circle cx="120" cy="120" r="'+(n * 9)+'" fill="none" stroke="var(--line)"/>'; }).join('');
+  const icons = PL_AREAS.map(function(a, i){ const an = Math.PI * 2 * i / 8 - Math.PI / 2; return '<text x="'+(120 + Math.cos(an) * 106).toFixed(1)+'" y="'+(125 + Math.sin(an) * 106).toFixed(1)+'" text-anchor="middle" font-size="15">'+a[1]+'</text>'; }).join('');
+  return '<svg class="y27-wheel" viewBox="0 0 240 240" role="img" aria-label="Balance wheel">'+rings+
+    (first ? '<polygon points="'+plWheel(first, 120, 90)+'" fill="none" stroke="var(--gold)" stroke-dasharray="4 4" stroke-width="1.5"/>' : '')+
+    '<polygon id="plPoly" points="'+plWheel(v, 120, 90)+'" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="2"/>'+icons+'</svg>';
+}
+/* ---- sheets ---- */
+function sheetGoal(id){
+  const g = id && plState().goals.find(function(x){ return x.id === id; }), v = g || {title:'', area:'health', done_when:'', note:'', due:'', status:'todo'};
+  openSheet('<h2>'+(g ? 'Edit goal' : 'New goal')+'</h2>'+
+    '<div class="field"><label for="plgT">The goal</label><input type="text" id="plgT" maxlength="160" value="'+esc(v.title)+'"></div>'+
+    '<div class="field"><label for="plgA">Area</label><select id="plgA" class="y27-in">'+PL_AREAS.map(function(a){ return '<option value="'+a[0]+'"'+(v.area === a[0] ? ' selected' : '')+'>'+a[1]+' '+a[2]+'</option>'; }).join('')+'</select></div>'+
+    '<div class="field"><label for="plgS">Status</label><select id="plgS" class="y27-in">'+PL_STATUS.map(function(a){ return '<option value="'+a[0]+'"'+(v.status === a[0] ? ' selected' : '')+'>'+a[1]+'</option>'; }).join('')+'</select></div>'+
+    '<div class="field"><label for="plgD">Deadline</label><input type="date" id="plgD" class="y27-in" value="'+esc(v.due || '')+'"></div>'+
+    '<div class="field"><label for="plgW">How I know it is done</label><textarea id="plgW" class="y27-text" rows="2">'+esc(v.done_when || '')+'</textarea></div>'+
+    '<div class="field"><label for="plgN">Notes</label><textarea id="plgN" class="y27-text" rows="3">'+esc(v.note || '')+'</textarea></div>'+
+    '<div class="sheet-actions">'+(g ? '<button class="btn" data-act="pl-del-goal" data-g="'+esc(g.id)+'" style="color:var(--bad)">Delete</button>' : '')+'<button class="btn btn-primary" data-act="pl-save-goal" data-g="'+esc(g ? g.id : '')+'">Save</button></div>');
+}
+function sheetStep(gid, sid){
+  const g = plState().goals.find(function(x){ return x.id === gid; });
+  if(!g) return;
+  const s = sid && g.steps.find(function(x){ return x.id === sid; }), v = s || {title:'', due:''};
+  openSheet('<h2>'+(s ? 'Edit step' : 'New step')+'</h2><p class="sub"'+plLang(g.title)+'>'+esc(g.title)+'</p>'+
+    '<div class="field"><label for="plsT">The step</label><textarea id="plsT" class="y27-text" rows="3">'+esc(v.title)+'</textarea></div>'+
+    '<div class="field"><label for="plsD">Date</label><input type="date" id="plsD" class="y27-in" value="'+esc(v.due || '')+'"></div>'+
+    '<div class="sheet-actions">'+(s ? '<button class="btn" data-act="pl-del-step" data-g="'+esc(g.id)+'" data-s="'+esc(s.id)+'" style="color:var(--bad)">Delete</button>' : '')+'<button class="btn btn-primary" data-act="pl-save-step" data-g="'+esc(g.id)+'" data-s="'+esc(s ? s.id : '')+'">Save</button></div>');
+}
+function sheetBook(i){
+  const b = plState().books[i] || {title:'', date:'', rating:0, ideas:'', question:'', retold:false, discussed:false};
+  const box = function(id, label, on){ return '<label class="y27-box"><input type="checkbox" id="'+id+'"'+(on ? ' checked' : '')+'> '+label+'</label>'; };
+  openSheet('<h2>Book</h2>'+
+    '<div class="field"><label for="plbT">Title</label><input type="text" id="plbT" maxlength="160" value="'+esc(b.title)+'"></div>'+
+    '<div class="field"><label for="plbI">3 ideas</label><textarea id="plbI" class="y27-text" rows="3">'+esc(b.ideas)+'</textarea></div>'+
+    '<div class="field"><label for="plbQ">1 question to the author</label><textarea id="plbQ" class="y27-text" rows="2">'+esc(b.question)+'</textarea></div>'+
+    box('plbR', 'Retold aloud for 2 minutes', b.retold)+box('plbK', 'Talked it over for 15 minutes', b.discussed)+
+    '<div class="field"><label for="plbD">Finished on</label><input type="date" id="plbD" class="y27-in" value="'+esc(b.date)+'"></div>'+
+    '<div class="field"><label for="plbS">Rating</label><select id="plbS" class="y27-in">'+[0, 1, 2, 3, 4, 5].map(function(n){ return '<option value="'+n+'"'+(b.rating === n ? ' selected' : '')+'>'+(n ? '★'.repeat(n) : '—')+'</option>'; }).join('')+'</select></div>'+
+    '<div class="sheet-actions">'+(plState().books[i] ? '<button class="btn" data-act="pl-del-row" data-k="books" data-i="'+i+'" style="color:var(--bad)">Delete</button>' : '')+'<button class="btn btn-primary" data-act="pl-save-book" data-i="'+(plState().books[i] ? i : -1)+'">Save</button></div>');
+}
+function sheetPlanLoad(){
+  openSheet('<h2>Load my plan</h2><p class="sub">Choose the plan file. It stays on this phone only. Loading it again keeps what you already ticked.</p>'+
+    '<div class="field"><label for="plFile">Plan file</label><input type="file" id="plFile" accept=".json,application/json,text/plain"></div>'+
+    '<div class="field"><label for="plPaste">Or paste its text</label><textarea id="plPaste" class="y27-text" rows="4" spellcheck="false"></textarea></div>'+
+    '<div class="sheet-actions"><button class="btn" data-act="close">Cancel</button><button class="btn btn-primary" data-act="pl-import">Load</button></div>');
+}
+function plLoadText(text){
+  let data = null;
+  try{ data = JSON.parse(text); }catch(e){}
+  const n = plImport(plState(), data);
+  if(n === null){ toast('That is not a plan file'); return; }
+  /* the plan may also carry the exam date and the band for the IELTS page */
+  if(data.ielts){ const e = engState(); if(!e.ielts) e.ielts = {}; if(plDate(data.ielts.exam)) e.ielts.exam = data.ielts.exam; }
+  save(); closeSheet(); plTab = 'now'; todayView = 'plan'; if(tab !== 'today') go('today'); else renderToday(); toast('Plan loaded: ' + n + ' goals');
+}
+function plCheer(goalDone){
+  if(navigator.vibrate) try{ navigator.vibrate(12); }catch(e){}
+  if(goalDone){ fanfare(); fireworks({veil:0.6, duration:240, bursts:[{x:innerWidth * 0.5, y:innerHeight * 0.4, count:240, power:2.4, at:1}, {x:innerWidth * 0.2, y:innerHeight * 0.25, count:180, power:2, at:40}, {x:innerWidth * 0.8, y:innerHeight * 0.3, count:180, power:2, at:80}]}); }
+  else fireworks({veil:0.2, duration:90, bursts:[{x:innerWidth * 0.5, y:innerHeight * 0.45, count:130, power:1.6, at:1}]});
+}
+/* every planner button */
+function plAct(act, btn){
+  const p = plState(), gid = btn.getAttribute('data-g'), sid = btn.getAttribute('data-s'), g = p.goals.find(function(x){ return x.id === gid; });
+  const val = function(id){ const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  const redraw = function(){ save(); renderToday(); };
+  if(act === 'pl-open'){ todayView = 'plan'; plTab = btn.getAttribute('data-t') || 'now'; plWheelDraft = null; window.scrollTo(0, 0); renderToday(); }
+  else if(act === 'pl-close'){ todayView = 'main'; window.scrollTo(0, 0); renderToday(); }
+  else if(act === 'pl-tab'){ plTab = btn.getAttribute('data-t'); window.scrollTo(0, 0); renderToday(); }
+  else if(act === 'pl-step'){
+    const s = g && g.steps.find(function(x){ return x.id === sid; });
+    if(!s) return;
+    s.done = !s.done;
+    const all = g.steps.every(function(x){ return x.done; });
+    if(s.done){ if(g.status === 'todo') g.status = 'doing'; if(all){ g.status = 'done'; toast('🏆 A whole goal is done'); } else toast('One step closer'); plCheer(all); }
+    else if(g.status === 'done') g.status = 'doing';
+    redraw();
+  }
+  else if(act === 'pl-week'){
+    const mon = mondayOf(today()), i = +btn.getAttribute('data-i'), w = p.weeks[mon];
+    if(!w || !w[i] || !w[i].t){ toast('Write the thing first'); return; }
+    w[i].done = !w[i].done; if(w[i].done) plCheer(false); redraw();
+  }
+  else if(act === 'pl-check'){
+    const m = today().slice(0, 7), rec = p.months[m] || (p.months[m] = {checks:{}, note:''}), k = btn.getAttribute('data-k');
+    rec.checks[k] = !rec.checks[k]; redraw();
+  }
+  else if(act === 'pl-toggle'){ plOpen[gid] = !plOpen[gid]; renderToday(); }
+  else if(act === 'pl-focus'){ if(!plToggleFocus(p.goals, gid)) toast('Four stars in a quarter is the limit'); redraw(); }
+  else if(act === 'pl-goal') sheetGoal(gid);
+  else if(act === 'pl-save-goal'){
+    const title = val('plgT');
+    if(!title){ toast('Give it a name'); return; }
+    const rec = {title:title, area:val('plgA'), status:val('plgS'), due:val('plgD'), done_when:val('plgW'), note:val('plgN')};
+    if(g) Object.assign(g, rec);
+    else { const id = 'g' + Date.now().toString(36); p.goals.push(Object.assign({id:id, steps:[], focus:false, tracker:''}, rec)); plOpen[id] = true; plTab = 'goals'; }
+    closeSheet(); redraw();
+  }
+  else if(act === 'pl-del-goal'){
+    if(!g || !confirm('Delete this goal and its steps?')) return;
+    p.goals = p.goals.filter(function(x){ return x !== g; }); closeSheet(); redraw();
+  }
+  else if(act === 'pl-edit-step') sheetStep(gid, sid);
+  else if(act === 'pl-save-step'){
+    const title = val('plsT');
+    if(!g || !title){ toast('Write the step'); return; }
+    const s = g.steps.find(function(x){ return x.id === sid; });
+    if(s){ s.title = title; s.due = val('plsD'); }
+    else { g.steps.push({id:'s' + Date.now().toString(36), title:title, due:val('plsD'), done:false, own:true}); if(g.status === 'done') g.status = 'doing'; }
+    closeSheet(); redraw();
+  }
+  else if(act === 'pl-del-step'){
+    if(!g || !confirm('Delete this step?')) return;
+    g.steps = g.steps.filter(function(x){ return x.id !== sid; }); closeSheet(); redraw();
+  }
+  else if(act === 'pl-add'){
+    const k = btn.getAttribute('data-k'), raw = val(k === 'savings' ? 'plSav' : k === 'weights' ? 'plKg' : 'plFill').replace(',', '.'), v = Number(raw);
+    if(!raw || !isFinite(v) || v < 0){ toast('Type a number first'); return; }
+    p[k] = p[k].filter(function(r){ return r.date !== today(); }).concat([{date:today(), v:v}]).sort(function(a, b){ return plByDate(a.date, b.date); });
+    redraw(); toast('Saved');
+  }
+  else if(act === 'pl-del-row'){
+    const k = btn.getAttribute('data-k'), i = +btn.getAttribute('data-i');
+    if(!p[k] || !p[k][i] || !confirm('Remove this entry?')) return;
+    p[k].splice(i, 1); closeSheet(); redraw();
+  }
+  else if(act === 'pl-book') sheetBook(btn.hasAttribute('data-i') ? +btn.getAttribute('data-i') : -1);
+  else if(act === 'pl-save-book'){
+    const title = val('plbT'), i = +btn.getAttribute('data-i');
+    if(!title){ toast('Add the title'); return; }
+    const rec = {title:title, ideas:val('plbI'), question:val('plbQ'), date:val('plbD'), rating:Number(val('plbS')) || 0,
+      retold:document.getElementById('plbR').checked, discussed:document.getElementById('plbK').checked};
+    if(i >= 0) p.books[i] = rec; else p.books.push(rec);
+    closeSheet(); redraw();
+  }
+  else if(act === 'pl-wheel'){
+    if(!plWheelDraft) return;
+    p.wheels = p.wheels.filter(function(r){ return r.date !== today(); }).concat([{date:today(), v:plWheelDraft.slice()}]);
+    redraw(); toast('Wheel saved');
+  }
+  else if(act === 'pl-load') sheetPlanLoad();
+  else if(act === 'pl-import'){
+    const file = document.getElementById('plFile'), paste = val('plPaste');
+    if(file && file.files && file.files[0]){
+      const fr = new FileReader();
+      fr.onload = function(){ plLoadText(String(fr.result)); };
+      fr.readAsText(file.files[0]);
+    } else if(paste) plLoadText(paste);
+    else toast('Choose the file first');
+  }
+}
+/* typing in the planner saves itself */
+function plInput(el){
+  if(el.hasAttribute('data-pl-week')){
+    const p = plState(), mon = mondayOf(today()), i = +el.getAttribute('data-pl-week');
+    const w = p.weeks[mon] || (p.weeks[mon] = [{t:'', done:false}, {t:'', done:false}, {t:'', done:false}]);
+    w[i].t = el.value; save();
+  } else if(el.hasAttribute('data-pl-note')){
+    const p = plState(), m = today().slice(0, 7), rec = p.months[m] || (p.months[m] = {checks:{}, note:''});
+    rec.note = el.value; save();
+  } else if(el.hasAttribute('data-pl-wheel') && plWheelDraft){
+    const i = +el.getAttribute('data-pl-wheel');
+    plWheelDraft[i] = Number(el.value);
+    if(el.nextElementSibling) el.nextElementSibling.textContent = el.value;
+    const poly = document.getElementById('plPoly');
+    if(poly) poly.setAttribute('points', plWheel(plWheelDraft, 120, 90));
+  }
 }
 
 /* ---------- Storage ---------- */
@@ -3454,7 +3729,7 @@ if(!state.cleanBloom){
 if(!state.diction) state.diction = {};
 if(!wkHabit()) state.habits.push({id:'hw', title:'Yoga', emoji:'🧘', perDay:1, weekGoal:7, when:'morning', why:''});
 if(state.why === undefined) state.why = '';
-arcEnsure(state, today());
+plEnsure(state);
 practiceEnsure(state);
 neckEnsure(state);
 if(!state.started) state.started = today();
@@ -3817,12 +4092,12 @@ function renderToday(){
   const hs = activeHabits(), n = hs.length, on = todayHabits(), off = hs.filter(function(h){ return on.indexOf(h) < 0; });
 
   if(todayView === 'wq') return renderWordTest();
-  if(todayView === 'arc') return renderArc();
-  if(todayView === 'arc-review') return renderArcReview();
+  if(todayView === 'plan') return renderPlan();
+  if(todayView === 'week') return renderWeek();
   let html = selDay ? '' : tdPlansCard();
   html += dayBar();
   html += gymCard();
-  html += selDay ? '' : arcTodayCard();
+  html += selDay ? '' : planCard();
   html += selDay ? '' : wqTodayCard();
 
   if(n===0){
@@ -3843,6 +4118,7 @@ function renderToday(){
     if(!on.length) html += '<div class="section-head"><p class="eyebrow">Today</p><button class="btn btn-ghost btn-sm" data-act="new-habit">+ Add</button></div><p class="fd-sub" style="margin:0 2px 10px">Nothing is scheduled today. Rest, or open the list below.</p>';
     if(off.length) html += '<details class="rest-habits"'+(restOpen ? ' open' : '')+'><summary>Not scheduled today · '+off.length+'</summary><div class="list">'+off.map(habitCard).join('')+'</div></details>';
   }
+  if(n) html += '<button class="td-arch-btn" data-act="wk-open">📅 Habit week ›</button>';
   view.innerHTML = html;
 }
 function plural(n,a,b){ return n === 1 ? a : b; }
@@ -5350,7 +5626,7 @@ document.addEventListener('click', function(e){
   else if(act==='gym-add'){ if(!state.gym) state.gym = {}; gymAdd(state.gym, today(), 1); save(); celebrate(null); renderToday(); toast('💪 Workout counted'); }
   else if(act==='gym-sub'){ if(!state.gym) state.gym = {}; gymAdd(state.gym, today(), -1); save(); renderToday(); }
   else if(act==='day-today'){ selDay = null; paintHeader(); renderToday(); }
-  else if(act==='arc-cell'){
+  else if(act==='wk-cell'){
     const id = btn.getAttribute('data-id'), d = btn.getAttribute('data-d');
     if(!id || !d || !dnCanMark(d, realToday())) return;
     const hb = state.habits.find(function(x){ return x.id === id; });
@@ -5537,28 +5813,9 @@ document.addEventListener('click', function(e){
     state.words.push({id:'w'+Date.now().toString(36), term:term, ctx:ctx, mean:'', ru:ru, src:'own', box:0, seen:0, right:0, last:''});
     save(); closeSheet(); render(); toast('Saved — ' + term);
   }
-  else if(act==='arc-open'){ arcDraft = null; todayView = 'arc'; window.scrollTo(0,0); renderToday(); }
-  else if(act==='arc-close'){ arcDraft = null; todayView = 'main'; window.scrollTo(0,0); renderToday(); }
-  else if(act==='arc-review'){ arcDraft = {week: arcMonday(today())}; todayView = 'arc-review'; window.scrollTo(0,0); renderToday(); }
-  else if(act==='arc-set'){
-    if(!arcDraft) arcDraft = {};
-    const k = btn.getAttribute('data-k'), raw = btn.getAttribute('data-v');
-    arcDraft[k] = +raw;
-    btn.parentElement.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
-  }
-  else if(act==='arc-save'){
-    const d = arcDraft;
-    if(!d){ toast('Tap your answers first'); return; }
-    const missing = ARC_REVIEW_Q.filter(function(q){ return !d[q[0]]; }).length;
-    if(missing){ toast(missing + (missing === 1 ? ' answer is' : ' answers are') + ' still empty'); return; }
-    const a = arcState();
-    d.note = (($('#arcNote') || {}).value || '').trim();
-    const rec = {energy:d.energy, body:d.body, calm:d.calm, home:d.home, note:d.note};
-    a.reviews[d.week || arcMonday(today())] = rec;
-    save();
-    arcDraft = {saved:rec};
-    window.scrollTo(0,0); renderToday();
-  }
+  else if(act==='wk-open'){ todayView = 'week'; window.scrollTo(0,0); renderToday(); }
+  else if(act==='wk-close'){ todayView = 'main'; window.scrollTo(0,0); renderToday(); }
+  else if(/^pl-/.test(act)) plAct(act, btn);
   else if(act==='yg-done'){
     const h = wkHabit();
     if(!h) return;
@@ -5768,7 +6025,7 @@ document.addEventListener('click', function(e){
       if(!state.cleanWords){ if(!state.log) state.log = {}; wordsOneTap(state.habits, state.log); state.cleanWords = true; }
       state.cleanDoodle = true; state.cleanBloom = true; /* a restored backup keeps the theme she picked */
       if(state.enView !== 'speak' && state.enView !== 'words') state.enView = 'lessons';
-      arcEnsure(state, today());
+      plEnsure(state); if(!state.gym) state.gym = {};
       practiceEnsure(state);
       neckEnsure(state);
       applySkin(state.skin||'peach'); applyFont(state.font||'auto'); save(); closeSheet(); paintHeader(); render(); toast('Data restored');
@@ -5779,7 +6036,6 @@ document.addEventListener('click', function(e){
     engLeave(); en = null;
     const skin = state.skin; state = seed(); state.skin = skin; state.habits = []; state.practiceHabits = true; state.neckHabit = true;
     if(CRS) crsSync(crsState(), CRS.lessons);
-    if(today() <= ARC_END) state.arc = {start:ARC_START, end:ARC_END, reviews:{}, seeded:true, simple:true};
     save(); closeSheet(); render(); toast('Starting over');
   }
 });
@@ -5794,6 +6050,7 @@ document.addEventListener('input', function(e){
   if(e.target && e.target.id === 'libSearch'){ libQuery = e.target.value; paintLibList(); }
   if(e.target && e.target.id === 'tdQuick'){ todoDraft = e.target.value; }
   if(e.target && e.target.id === 'wqIn' && wq) wq.draft = e.target.value;
+  if(e.target && e.target.hasAttribute && (e.target.hasAttribute('data-pl-week') || e.target.hasAttribute('data-pl-note') || e.target.hasAttribute('data-pl-wheel'))) plInput(e.target);
 });
 document.addEventListener('keydown', function(e){
   if(e.key === 'Enter' && e.target && e.target.id === 'tdQuick'){
