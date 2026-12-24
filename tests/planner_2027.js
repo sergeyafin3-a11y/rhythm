@@ -9,7 +9,7 @@ function check(c, m){ if(!c) fails.push(m); }
 const m = /\/\* plan:pure \*\/([\s\S]*?)\/\* plan:end \*\//.exec(html);
 check(!!m, 'no pure logic between /* plan:pure */ and /* plan:end */');
 if(m){
-  const P = new Function(m[1] + '; return {plNew:plNew, plEnsure:plEnsure, plProgress:plProgress, plQuarter:plQuarter, plNext:plNext, plToggleFocus:plToggleFocus, plImport:plImport, plLastSunday:plLastSunday, plWheel:plWheel, PL_AREAS:PL_AREAS, plEditWeek:plEditWeek, plSavingsDue:plSavingsDue, plClosed:plClosed, plFocusFits:plFocusFits};')();
+  const P = new Function(m[1] + '; return {plNew:plNew, plEnsure:plEnsure, plProgress:plProgress, plQuarter:plQuarter, plNext:plNext, plToggleFocus:plToggleFocus, plImport:plImport, plLastSunday:plLastSunday, plWheel:plWheel, PL_AREAS:PL_AREAS, plEditWeek:plEditWeek, plSavingsDue:plSavingsDue, plClosed:plClosed, plFocusFits:plFocusFits, plChanged:plChanged};')();
   const empty = P.plNew();
   check(empty.goals.length === 0 && Object.keys(empty.targets).length === 0, 'the app ships with no goals and no numbers: the plan comes from a file');
   check(P.PL_AREAS.length === 8, 'the balance wheel has eight areas');
@@ -51,7 +51,7 @@ if(m){
   P.plImport(p2, file);
   p2.goals[0].title = 'My wording'; p2.goals[0].edited = true;
   p2.goals[0].steps[0].due = '2027-05-05'; p2.goals[0].steps[0].edited = true;
-  p2.gone = {a2:true, b:true};
+  p2.gone = {'s:a/a2':true, 'g:b':true};
   p2.goals[0].steps.splice(1, 1); p2.goals.splice(1, 1);
   P.plImport(p2, file);
   check(p2.goals[0].title === 'My wording' && p2.goals[0].steps[0].due === '2027-05-05', 'loading again keeps what she changed');
@@ -65,6 +65,13 @@ if(m){
   check(P.plFocusFits(paused, {due:'2027-03-09'}) === false, 'four other stars in the quarter leave no room');
   const bk = {title:'t', ideas:'i', question:'q', retold:true, discussed:true, date:'2027-02-01'};
   check(P.plClosed(bk) && !P.plClosed(Object.assign({}, bk, {question:''})), 'a book needs its question too');
+const two = {format:'rhythm-plan', goals:[{id:'x', title:'X', steps:[{id:'1', title:'x one'}]}, {id:'y', title:'Y', steps:[{id:'1', title:'y one'}]}]};
+const p4 = P.plNew(); P.plImport(p4, two);
+p4.goals[1].steps[0].done = true; p4.gone['g:x'] = true; p4.goals.splice(0, 1); P.plImport(p4, two);
+check(p4.goals.length === 1 && p4.goals[0].steps[0].done === true, 'deleting one goal does not cost another its ticks');
+const p5 = P.plNew(); p5.gone['s:x/y'] = true; P.plImport(p5, {format:'rhythm-plan', goals:[{id:'y', title:'Y'}, {id:'x', title:'X', steps:[{id:'y', title:'gone'}]}]});
+check(p5.goals.length === 2 && p5.goals[1].steps.length === 0, 'a deleted step does not take a goal with the same id with it');
+check(P.plChanged({title:'a', due:''}, {title:'a', due:'', status:'paused'}, ['title', 'due']) === false && P.plChanged({title:'a'}, {title:'b'}, ['title', 'due']) === true, 'pausing a goal is not rewording it');
 }
 // the Winter Arc is gone, the habit week it held stays
 check(!/arc-card|arcTodayCard|renderArc\b|renderArcReview|arcEnsure|ARC_HABITS|Winter Arc/.test(html), 'nothing of the Winter Arc is left on screen or in code');
