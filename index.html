@@ -3728,7 +3728,7 @@ function gymWeek(days, key){
 }
 /* gym:end */
 function gymCard(){
-  const k = today(), days = state.gym, here = gymDay(days, k);
+  const k = today(), days = state.gym || (state.gym = {}), here = gymDay(days, k);
   return '<section class="gym-card"><div class="gym-num"><b class="num">'+gymYear(days, k.slice(0, 4))+'</b><span>workouts in '+k.slice(0, 4)+'</span></div>'+
     '<div class="gym-side"><p>'+(selDay ? 'That day' : 'Today')+': <b>'+here+'</b> · week '+gymWeek(days, k)+' · month '+gymMonth(days, k.slice(0, 7))+'</p>'+
     '<div class="gym-btns">'+(here ? '<button class="btn btn-sm gym-minus" data-act="gym-sub" aria-label="Remove one workout">−</button>' : '')+
