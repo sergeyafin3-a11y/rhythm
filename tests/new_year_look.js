@@ -42,7 +42,7 @@ ObjC.import('AppKit');
 [['icon-180.png', 180], ['icon-192.png', 192], ['icon-512.png', 512], ['icon-512-maskable.png', 512]].forEach(function(x){
   const s = size(root + '/' + x[0]); check(!!s && s[0] === x[1] && s[1] === x[1], x[0] + ' must be ' + x[1] + ' square, got ' + s);
 });
-check($.NSFileManager.defaultManager.fileExistsAtPath(root + '/design/icon.svg'), 'design/icon.svg, the drawing the icons come from, is missing');
+check($.NSFileManager.defaultManager.fileExistsAtPath(root + '/design/icon.swift'), 'design/icon.swift, the drawing the icons come from, is missing');
 check(/const CACHE = 'ritm-v([89]|\d\d)'/.test(sw), 'the offline cache is bumped so the new icon arrives');
 check(/Noël/.test(readme) && /fifteen themes/i.test(readme), 'the README lists the new themes');
 check(!/\.lv-B2\{[^}]*color:#9A5E1C/.test(html), 'the B2 badge follows the theme, so dark themes can read it');
