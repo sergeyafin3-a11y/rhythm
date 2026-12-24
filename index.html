@@ -1449,6 +1449,17 @@ button.tk-chip.on{ background:var(--accent); border-color:var(--accent); color:v
 .crs-dots i.done{ background:var(--accent); }
 .crs-dots i.on{ background:var(--accent-soft); box-shadow:inset 0 0 0 1.5px var(--accent); }
 .crs-step-title{ margin:4px 2px 12px; font-family:var(--font-display); font-weight:var(--display-weight); font-size:26px; line-height:1.15; }
+.ie-card{ margin-bottom:16px; }
+.ie-last{ margin:6px 0; font-size:14px; }
+.ie-log summary{ padding:6px 0; font-size:13px; font-weight:700; color:var(--ink-soft); }
+.ie-log small{ color:var(--ink-mute); }
+.ie-link{ display:inline-block; margin-top:8px; font-size:13px; font-weight:700; color:var(--accent); text-decoration:none; }
+.ie-pass .en-ex{ margin-bottom:12px; font-size:15.5px; line-height:1.65; }
+.ie-again{ margin-top:14px; }
+.ie-again summary{ font-size:13px; font-weight:700; color:var(--accent); }
+.ie-again .en-ex{ margin-top:10px; font-size:14.5px; line-height:1.6; }
+.ie-ahead{ margin:0; padding-left:20px; font-size:14.5px; line-height:1.5; color:var(--ink-soft); }
+.ie-ahead li{ margin-bottom:6px; }
 .crs-nav{ display:flex; justify-content:space-between; gap:10px; margin-top:20px; }
 .crs-nav .btn{ flex:1; }
 .crs-nav .btn[disabled]{ opacity:.45; }
@@ -4586,8 +4597,8 @@ function crsTest(lessons, unit, rnd){
     if(!l) return;
     const lw = [];
     l.parts.forEach(function(p){ p.steps.forEach(function(s){
-      if(s.t === 'quiz') s.qs.forEach(function(q){ quiz.push({kind:'mc', q:q.q, options:srsShuffle(q.o.map(function(t, i){ return {t:t, ok:i === q.a}; }), rnd), why:q.why || '', from:id}); });
-      else if(s.t === 'gap') s.items.forEach(function(g){ gap.push({kind:'gap', s:g.s, answers:g.a, hint:g.hint || '', from:id}); });
+      if(s.t === 'quiz' && !s.ctx) s.qs.forEach(function(q){ quiz.push({kind:'mc', q:q.q, options:srsShuffle(q.o.map(function(t, i){ return {t:t, ok:i === q.a}; }), rnd), why:q.why || '', from:id}); });
+      else if(s.t === 'gap' && !s.ctx) s.items.forEach(function(g){ gap.push({kind:'gap', s:g.s, answers:g.a, hint:g.hint || '', from:id}); });
       else if(s.t === 'words') s.items.forEach(function(w){ lw.push(w); });
     }); });
     if(lw.length >= 3) lw.forEach(function(w){ const q = crsPhraseQ(w, lw, rnd); q.from = id; words.push(q); });
@@ -4703,7 +4714,7 @@ function crsAddWord(w){
 function crsGo(lid, part, step, review){
   en = {stage:'crs', crs:{lid:lid, part:part, step:step, review:!!review}};
   if(!review){ crsState().pos = {l:lid, part:part, step:step}; save(); }
-  enMicReset(); crsStopListen();
+  enMicReset(); crsStopListen(); engHush();
   window.scrollTo(0, 0); renderEnglish();
 }
 function crsOpen(force){
@@ -4716,17 +4727,18 @@ function crsOpen(force){
   crsGo(s.cur.id, s.part, p && p.l === s.cur.id && p.part === s.part ? Math.min(p.step, n - 1) : 0, false);
 }
 function crsCanNext(st, a){
-  if(st.t === 'read' || st.t === 'write' || st.t === 'roulette' || st.t === 'warm') return !!a.done;
+  if(st.t === 'read' || st.t === 'write' || st.t === 'roulette' || st.t === 'warm' || st.t === 'listen') return !!a.done;
   if(st.t === 'quiz' || st.t === 'gap' || st.t === 'recall') return !!a.checked;
   if(st.t === 'speak') return !!a.an;
   return true;
 }
+function crsSpeaks(l){ return l.parts[1].steps.some(function(x){ return x.t === 'speak'; }); }
 /* a part is finished: the day is stamped, part 2 closes the lesson with its score and counts as speaking for the habit */
 function crsPartDone(btn){
   const cr = en.crs, l = crsLesson(cr.lid), c = crsState();
   if(cr.review) return;
   crsFinishPart(c, cr.lid, cr.part, today(), cr.part === 2 ? crsScore(l, c.ans[cr.lid]) : undefined);
-  if(cr.part === 2) spTick();
+  if(cr.part === 2 && crsSpeaks(l)) spTick();
   save();
   if(btn) celebrate(btn);
 }
@@ -4807,6 +4819,116 @@ function qzFinish(a){
   if(a.i >= a.qs.length) a.checked = true;
 }
 
+/* ---- the exam: when, what band, and the practice tests so far ---- */
+/* ielts:pure */
+/* the overall band the way IELTS rounds it: a quarter goes up to the half, three quarters up to the whole */
+function ieOverall(list){
+  if(list.some(function(v){ return v === '' || v === null || v === undefined || !isFinite(v); })) return null;
+  return Math.round(list.reduce(function(a, b){ return a + Number(b); }, 0) / list.length * 2) / 2;
+}
+function ieDays(exam, today){
+  if(!exam) return null;
+  const u = function(k){ const p = String(k).split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); };
+  return Math.round((u(exam) - u(today)) / 86400000);
+}
+function iePhase(days){
+  if(days === null) return null;
+  if(days < 0) return ['After the exam', 'Well done for sitting it. Results come in a few days.'];
+  if(days === 0) return ['Exam day', 'Breathe out. You have prepared for this.'];
+  if(days <= 14) return ['Light finish', 'Two more practice tests and an easy pace. Sleep matters.'];
+  if(days <= 42) return ['Timed practice', 'A full test once a week against the clock, writing twice a week, speaking recorded.'];
+  if(days <= 120) return ['Build the skills', 'About an hour on weekdays, two on Saturday: listening, reading, writing and speaking in turn.'];
+  return ['Find your level', 'Take one full practice test and choose your target band.'];
+}
+/* ielts:end */
+function ieState(){ const e = engState(); if(!e.ielts) e.ielts = {}; if(!e.ielts.mocks) e.ielts.mocks = []; return e.ielts; }
+const IE_SKILLS = [['l', 'Listening'], ['r', 'Reading'], ['w', 'Writing'], ['s', 'Speaking']];
+function ieDate(k){ const d = toDate(k); return MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+function ieCard(){
+  const ie = ieState(), days = ieDays(ie.exam, realToday()), ph = iePhase(days), last = ie.mocks[ie.mocks.length - 1];
+  let h = '<section class="wq-card ie-card"><p class="eyebrow">🎓 IELTS Academic</p>';
+  h += days === null ? '<h3>When is your exam?</h3>'
+    : '<h3>'+(days > 0 ? days + (days === 1 ? ' day' : ' days') + ' to your exam' : days === 0 ? 'Your exam is today' : 'Your exam has passed')+'</h3><p class="fd-sub">'+ieDate(ie.exam)+' · <b>'+ph[0]+'.</b> '+ph[1]+'</p>';
+  h += '<p class="fd-sub">'+(ie.target ? 'Target band: <b>'+ie.target.toFixed(1)+'</b>' : 'Target band: not chosen yet')+'</p>';
+  if(last){
+    const o = ieOverall(IE_SKILLS.map(function(k){ return last[k[0]]; }));
+    h += '<p class="ie-last">Last practice test: <b>'+(o === null ? '—' : o.toFixed(1))+'</b>'+(o !== null && ie.target ? (o >= ie.target ? ' · at your target ✨' : ' · '+(ie.target - o).toFixed(1)+' to go') : '')+'</p>';
+  }
+  h += '<div class="y27-acts"><button class="btn btn-sm" data-act="ie-set">Date and target</button><button class="btn btn-sm btn-primary" data-act="ie-mock">+ Practice test</button></div>';
+  if(ie.mocks.length){
+    h += '<details class="ie-log"><summary>Practice tests · '+ie.mocks.length+'</summary>'+ie.mocks.map(function(m, i){
+      const o = ieOverall(IE_SKILLS.map(function(k){ return m[k[0]]; }));
+      return '<div class="y27-row"><span>'+dayShort(m.date)+' · '+(o === null ? 'part' : '<b>'+o.toFixed(1)+'</b>')+' <small>'+IE_SKILLS.map(function(k){ return k[1][0]+' '+(m[k[0]] === '' ? '—' : m[k[0]]); }).join(' · ')+'</small></span><button class="y27-x" data-act="ie-del" data-i="'+i+'" aria-label="Remove">×</button></div>';
+    }).join('')+'</details>';
+  }
+  return h + '<a class="ie-link" href="https://ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test" target="_blank" rel="noopener">Official sample tests ↗</a></section>';
+}
+function ieBands(id, val, from){
+  let h = '<select id="'+id+'" class="y27-in"><option value="">—</option>';
+  for(let b = from; b <= 9; b += 0.5) h += '<option value="'+b+'"'+(val === b ? ' selected' : '')+'>'+b.toFixed(1)+'</option>';
+  return h + '</select>';
+}
+function ieAct(act, btn){
+  const ie = ieState(), val = function(id){ const el = document.getElementById(id); return el ? el.value : ''; };
+  if(act === 'ie-set'){
+    openSheet('<h2>Your exam</h2><div class="field"><label for="ieD">Exam date</label><input type="date" id="ieD" class="y27-in" value="'+esc(ie.exam || '')+'"></div>'+
+      '<div class="field"><label for="ieT">Target band</label>'+ieBands('ieT', ie.target, 5)+'</div>'+
+      '<div class="sheet-actions"><button class="btn" data-act="close">Cancel</button><button class="btn btn-primary" data-act="ie-save-set">Save</button></div>');
+  }
+  else if(act === 'ie-save-set'){ ie.exam = plDate(val('ieD')); ie.target = val('ieT') ? Number(val('ieT')) : null; save(); closeSheet(); renderEnglish(); }
+  else if(act === 'ie-mock'){
+    openSheet('<h2>Practice test</h2><p class="sub">Band for each part you did.</p>'+IE_SKILLS.map(function(k){ return '<div class="field"><label for="ie_'+k[0]+'">'+k[1]+'</label>'+ieBands('ie_'+k[0], null, 3)+'</div>'; }).join('')+
+      '<div class="sheet-actions"><button class="btn" data-act="close">Cancel</button><button class="btn btn-primary" data-act="ie-save-mock">Save</button></div>');
+  }
+  else if(act === 'ie-save-mock'){
+    const m = {date:realToday()};
+    IE_SKILLS.forEach(function(k){ const v = val('ie_' + k[0]); m[k[0]] = v ? Number(v) : ''; });
+    if(IE_SKILLS.every(function(k){ return m[k[0]] === ''; })){ toast('Choose at least one band'); return; }
+    ie.mocks.push(m); save(); closeSheet(); renderEnglish(); toast('Saved');
+  }
+  else if(act === 'ie-del'){
+    const i = +btn.getAttribute('data-i');
+    if(!ie.mocks[i] || !confirm('Remove this practice test?')) return;
+    ie.mocks.splice(i, 1); save(); renderEnglish();
+  }
+}
+
+/* ---- listening and reading steps ---- */
+/* the recording is the phone's own voice, sentence by sentence; two speakers get two pitches */
+function crsPlay(st){
+  if(!('speechSynthesis' in window)){ toast('No English voice on this phone'); return; }
+  const vs = speechSynthesis.getVoices() || [], v = engVoice();
+  if(!v && vs.length){ toast('No English voice on this phone'); return; }
+  speechSynthesis.cancel();
+  st.script.forEach(function(line, i){
+    (line.match(/[^.?!]+[.?!]*/g) || [line]).forEach(function(part){
+      const u = new SpeechSynthesisUtterance(part.trim());
+      if(v){ u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+      u.rate = 0.92; u.pitch = st.two && i % 2 ? 1.25 : 1;
+      speechSynthesis.speak(u);
+    });
+  });
+}
+/* the passage or recording that the questions on this step are about */
+function crsSource(l, cr){
+  const steps = l.parts[cr.part - 1].steps;
+  for(let i = cr.step - 1; i >= 0; i--) if(steps[i].t === 'passage' || steps[i].t === 'listen') return steps[i];
+  return null;
+}
+function crsParas(list){ return list.map(function(p){ return '<p class="en-ex">'+esc(p)+'</p>'; }).join(''); }
+function crsAgain(l, cr){
+  const src = crsSource(l, cr);
+  if(!src) return '';
+  if(src.t === 'listen') return '<button class="btn btn-sm btn-ghost" data-act="crs-play" style="margin-top:12px">▶ Hear it again</button>';
+  return '<details class="ie-again"><summary>Read the text again</summary>'+crsParas(src.paras)+'</details>';
+}
+function crsAhead(st){
+  if(!st) return '';
+  const rows = st.t === 'gap' ? st.items.map(function(g){ return g.s.replace('___', '______'); }) : st.t === 'quiz' ? st.qs.map(function(q){ return q.q + ' (' + q.o.join(' / ') + ')'; }) : [];
+  return rows.length ? '<p class="eyebrow" style="margin:16px 2px 6px">Read ahead</p><ol class="ie-ahead">'+rows.map(function(r){ return '<li>'+esc(r)+'</li>'; }).join('')+'</ol>' : '';
+}
+function crsWords(text){ return (String(text || '').match(/[A-Za-z0-9’'-]+/g) || []).length; }
+
 /* ---- the Lessons page ---- */
 function renderCourse(){
   crsLoad();
@@ -4823,10 +4945,10 @@ function renderCourse(){
   if(en && en.stage === 'crs-checkdone') return renderCrsCheckDone();
   const c = crsState(), s = crsStatus(c, CRS.order, today()), cur = s.cur;
   const mine = (state.words || []).filter(function(w){ return w.src === 'lesson'; }).length;
-  let h = enSeg()+'<div class="section-head" style="margin-top:4px"><p class="eyebrow">Your course · '+s.doneCount+' of '+s.total+' lessons done</p></div>'+
+  let h = enSeg()+ieCard()+'<div class="section-head" style="margin-top:4px"><p class="eyebrow">Your course · '+s.doneCount+' of '+s.total+' lessons done</p></div>'+
     '<div class="pbar" style="margin:0 2px 14px"><i style="width:'+Math.round(s.doneCount / s.total * 100)+'%"></i></div>';
   if(!cur){
-    h += '<section class="wq-card"><p class="eyebrow">✓ All lessons so far</p><h3>You finished the course</h3><p class="fd-sub">More lessons are on the way. Send me the next articles or videos you like.</p></section>';
+    h += '<section class="wq-card"><p class="eyebrow">✓ All lessons so far</p><h3>You finished the course</h3><p class="fd-sub">Now it is practice tests: take one a week and log the bands above.</p></section>';
   } else if(cur.kind === 'test'){
     const u = CRS.units.find(function(x){ return x.id === cur.id; });
     h += '<section class="wq-card"><p class="eyebrow">📝 Unit test</p><h3>'+esc(u.name)+'</h3><p class="fd-sub">12 questions from the lessons of this unit: phrases, quiz questions and gap exercises. About 10 minutes.</p>'+
@@ -4862,7 +4984,7 @@ function renderCourse(){
   h += '</div>';
   const last = engState().speakCheck;
   h += '<section class="wq-card" style="margin-top:18px"><p class="eyebrow">🎤 Quick speaking check</p><h3>How is your speaking today?</h3>'+
-    '<p class="fd-sub">Four short prompts, about a minute each. You get a rough analysis, and you can copy your answers and send them to me for a real assessment.'+(last ? ' Last time: '+esc(last.date)+'.' : '')+'</p>'+
+    '<p class="fd-sub">Four IELTS-style prompts. You get a rough analysis, and you can copy your answers and send them to me for a real assessment.'+(last ? ' Last time: '+esc(last.date)+'.' : '')+'</p>'+
     '<button class="btn btn-full" data-act="crs-check-start">Start the check</button></section>';
   view.innerHTML = h;
 }
@@ -4913,12 +5035,20 @@ function renderCrsStep(l, cr, st, a){
   }
   if((st.t === 'quiz' || st.t === 'gap' || st.t === 'recall') && cr.review && !a.qs) return '<p class="fd-sub">No saved answers for this step.</p>';
   if(st.t === 'quiz'){
-    qzInit(a, function(){ return st.qs.map(function(q){ return {kind:'mc', q:q.q, options:srsShuffle(q.o.map(function(t, i){ return {t:t, ok:i === q.a}; }), Math.random), why:q.why || ''}; }); });
-    return qzRender(a);
+    qzInit(a, function(){ return st.qs.map(function(q){ const o = q.o.map(function(t, i){ return {t:t, ok:i === q.a}; }); return {kind:'mc', q:q.q, options:st.fixed ? o : srsShuffle(o, Math.random), why:q.why || ''}; }); });
+    return qzRender(a) + (st.ctx ? crsAgain(l, cr) : '');
   }
   if(st.t === 'gap'){
     qzInit(a, function(){ return st.items.map(function(g){ return {kind:'gap', s:g.s, answers:g.a, hint:g.hint || ''}; }); });
-    return qzRender(a);
+    return qzRender(a) + (st.ctx ? crsAgain(l, cr) : '');
+  }
+  if(st.t === 'passage') return '<section class="wq-card en-card ie-pass">'+crsParas(st.paras)+'</section><p class="tk-sub">The questions come next. You can reread the text there.</p>';
+  if(st.t === 'listen'){
+    return '<section class="wq-card en-card"><p class="en-ex">'+esc(st.how)+'</p></section>'+
+      '<button class="btn btn-primary btn-full" data-act="crs-play">▶ Play the recording</button><button class="btn btn-ghost btn-full" data-act="crs-stop" style="margin-top:8px">■ Stop</button>'+
+      crsAhead(l.parts[cr.part - 1].steps[cr.step + 1])+
+      (a.text ? '<section class="wq-card en-card ie-pass">'+crsParas(st.script)+'</section>' : '<button class="btn btn-full" data-act="crs-script" style="margin-top:10px">Show the transcript (after listening)</button>')+
+      (cr.review ? '' : crsMark('done', "I've listened", a.done));
   }
   if(st.t === 'recall'){
     qzInit(a, function(){ return crsRecall(crsWordsOf(l), Math.random, 6); });
@@ -4939,9 +5069,13 @@ function renderCrsStep(l, cr, st, a){
   }
   if(st.t === 'write'){
     return '<section class="wq-card en-card"><p class="en-ex">'+esc(st.prompt)+'</p>'+(st.hint ? '<p class="tk-sub" style="margin:8px 0 0">'+esc(st.hint)+'</p>' : '')+'</section>'+
-      '<p class="tk-sub">Write it <b>by hand</b> in your notebook, or type it here (saved on your phone, optional).</p>'+
-      '<textarea class="crs-ta" rows="5" data-crs-text placeholder="Optional: type it here"'+(cr.review ? ' readonly' : '')+'>'+esc(a.text || '')+'</textarea>'+
-      (cr.review ? '' : crsMark('done', "I've written it", a.done));
+      '<p class="tk-sub">The exam is on a computer: type your answer here and time yourself.</p>'+
+      '<textarea class="crs-ta" rows="10" data-crs-text placeholder="Your answer…" spellcheck="false" autocorrect="off"'+(cr.review ? ' readonly' : '')+'>'+esc(a.text || '')+'</textarea>'+
+      (st.min ? '<p class="tk-sub" style="margin-top:6px"><b id="crsCount">'+crsWords(a.text)+'</b> words · at least '+st.min+'</p>' : '')+
+      (cr.review ? '' : crsMark('done', "I've written it", a.done))+
+      (!st.model ? '' : a.model || cr.review
+        ? '<section class="wq-card en-card" style="margin-top:12px"><p class="eyebrow">Check yourself</p><ul class="crs-ex">'+st.checklist.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul><p class="eyebrow">A model answer</p><p class="en-ex">'+esc(st.model)+'</p></section>'
+        : '<button class="btn btn-full" data-act="crs-model" style="margin-top:10px">Show a model answer</button>');
   }
   if(st.t === 'roulette'){
     return '<section class="wq-card en-card"><p class="en-ex">Warm up your mouth: spin the roulette, get a topic and talk for one minute without stopping. Then come back here.</p></section>'+
@@ -4983,7 +5117,7 @@ function crsAnalyse(){
   save(); renderEnglish();
 }
 function crsCheckText(){
-  return 'Natali’s speaking check (B2, wants C1). Please assess it as my English tutor: vocabulary range, grammar accuracy, collocations, whether it sounds B2 or C1, and my three main priorities. Pronunciation cannot be judged from text.\n\n'+
+  return 'My IELTS Academic speaking practice. Please assess it like an IELTS examiner: fluency and coherence, vocabulary, grammar, an estimated band and my three main priorities. Pronunciation cannot be judged from text.\n\n'+
     CRS_CHECK.map(function(q, i){ return (i + 1)+'. '+q.p+'\nMy answer: '+(en.check.texts[i] || '(no answer)'); }).join('\n\n');
 }
 function crsCopy(){
@@ -4993,7 +5127,7 @@ function crsCopy(){
     const k = crsCur();
     if(!k) return;
     const a = crsAns(k.cr.lid, k.cr.part, k.cr.step);
-    text = 'Natali’s speaking task, lesson '+k.l.n+' ('+k.l.title+'). Please assess it as my English tutor: vocabulary range, grammar accuracy, collocations, whether it sounds B2 or C1, my use of the target phrases and my three main priorities.\n\nPrompt: '+k.st.prompt+'\nTarget phrases: '+k.st.targets.join('; ')+'\n\nMy answer: '+(a.text || '(no answer)');
+    text = 'My IELTS speaking task, lesson '+k.l.n+' ('+k.l.title+'). Please assess it like an IELTS examiner: fluency and coherence, vocabulary, grammar, my use of the target phrases, an estimated band and my three main priorities.\n\nPrompt: '+k.st.prompt+'\nTarget phrases: '+k.st.targets.join('; ')+'\n\nMy answer: '+(a.text || '(no answer)');
   }
   const done = function(){ toast('Copied. Paste it to your tutor in the chat.'); };
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(function(){ toast('Could not copy: select the text below and copy it yourself'); });
@@ -5012,7 +5146,7 @@ function renderCrsFinish(k){
     const q = crsScore(l, {1:c.ans[cr.lid] ? c.ans[cr.lid][1] : {}});
     view.innerHTML = '<p class="eyebrow" style="margin:4px 2px 0">Lesson '+l.n+' · Part 1 done</p><h2 class="rec-title">Well done</h2>'+
       '<p class="fd-sub">'+(q.n ? 'Quiz: '+q.right+' of '+q.n+'. ' : '')+mine+' of '+crsWordsOf(l).length+' phrases are in My words.</p>'+
-      '<p class="fd-sub">Part 2 opens tomorrow: a spin of the roulette, a recall of the phrases, grammar and a speaking task. Sleep on it and the words stick better.</p>'+
+      '<p class="fd-sub">Part 2 opens tomorrow: the words again, then real practice. Sleep on it and they stick better.</p>'+
       '<div class="en-rate" style="margin-top:14px"><button class="btn btn-full" data-act="crs-do2">Do Part 2 now</button><button class="btn btn-primary btn-full" data-act="crs-home">Back to lessons</button></div>';
     return;
   }
@@ -5021,7 +5155,7 @@ function renderCrsFinish(k){
   const nxTitle = nx ? (nx.kind === 'lesson' ? 'Lesson '+CRS.byId[nx.id].n+': '+CRS.byId[nx.id].title : 'Unit test') : '';
   view.innerHTML = '<p class="eyebrow" style="margin:4px 2px 0">Lesson '+l.n+' · complete</p><h2 class="rec-title">Lesson done ✓</h2>'+
     '<p class="fd-sub">'+(d.score.n ? 'Quiz and gap exercises: '+d.score.right+' of '+d.score.n+' on the first try. ' : '')+mine+' of '+crsWordsOf(l).length+' phrases are in My words and come back in the word test.</p>'+
-    '<p class="fd-sub">The speaking habit is ticked.</p>'+
+    (crsSpeaks(l) ? '<p class="fd-sub">The speaking habit is ticked.</p>' : '')+
     '<div class="en-rate" style="margin-top:14px">'+(nx ? '<button class="btn btn-primary btn-full" data-act="crs-open">Next: '+esc(nxTitle)+'</button>' : '')+
     '<button class="btn btn-full" data-act="crs-home">Back to lessons</button></div>';
 }
@@ -5060,10 +5194,10 @@ function renderCrsTestDone(){
 
 /* ---- the quick speaking check ---- */
 const CRS_CHECK = [
-  {p:'Tell me what you did at home today, from the moment you got up. Use as many everyday details as you can.'},
-  {p:'Tell me about a time something went wrong in your day, what you did about it and how you felt afterwards.'},
-  {p:'Describe a time you kept putting something off and then felt stressed. What happened and what helped?'},
-  {p:'Is shopping a good way to cheer yourself up? Give your opinion and an example.'}
+  {p:'Part 1: Do you prefer mornings or evenings? Why?'},
+  {p:'Part 2: Describe a person who taught you something useful. Say who they are, what they taught you, how they did it and why it mattered. Speak for two minutes.'},
+  {p:'Part 3: Why do some adults find it hard to learn new things?'},
+  {p:'Part 3: Has technology made learning easier or harder? Give your view and an example.'}
 ];
 function crsCheckStart(){
   en = {stage:'crs-check', check:{i:0, texts:['', '', '', '']}};
@@ -5086,7 +5220,7 @@ function crsCheckDone(){
 function renderCrsCheckDone(){
   const c = en.check;
   view.innerHTML = '<p class="eyebrow" style="margin:4px 2px 0">Speaking check · done</p><h2 class="rec-title">Thank you</h2>'+
-    '<p class="fd-sub">Here is a rough look at each answer. For a real assessment (vocabulary, grammar, B2 or C1, your priorities) copy your answers and paste them to me in the chat.</p>'+
+    '<p class="fd-sub">Here is a rough look at each answer. For a real assessment (an estimated band and your priorities) copy your answers and paste them to me in the chat.</p>'+
     CRS_CHECK.map(function(q, i){
       const an = speakAnalyze(c.texts[i], [], 0);
       return '<section class="wq-card en-card"><p class="eyebrow">Prompt '+(i + 1)+'</p><p class="tk-sub">'+esc(q.p)+'</p><p class="crs-stats"><b>'+an.words+'</b> words · <b>'+an.unique+'</b> different · <b>'+an.fillers+'</b> fillers · <b>'+an.connectors.length+'</b> linking words</p></section>';
@@ -5101,6 +5235,8 @@ document.addEventListener('input', function(e){
   if(t && t.id === 'qzIn'){ qzAns().draft = t.value; clearTimeout(crsAns.t); crsAns.t = setTimeout(save, 700); return; }
   if(t && t.id === 'wgIn'){ if(wg) wg.draft = t.value; return; }
   if(!t || !t.matches || !t.matches('[data-crs-text]')) return;
+  const count = document.getElementById('crsCount');
+  if(count) count.textContent = crsWords(t.value);
   if(en && en.stage === 'crs'){ const k = crsCur(); if(k){ const a = crsAns(k.cr.lid, k.cr.part, k.cr.step), wi = t.getAttribute('data-i'); if(wi != null){ a.texts = a.texts || {}; a.texts[wi] = t.value; } else a.text = t.value; } }
   else if(en && en.stage === 'crs-check') en.check.texts[en.check.i] = t.value;
   clearTimeout(crsAns.t); crsAns.t = setTimeout(save, 700);
@@ -6094,6 +6230,7 @@ document.addEventListener('click', function(e){
   else if(act==='wk-open'){ todayView = 'week'; window.scrollTo(0,0); renderToday(); }
   else if(act==='wk-close'){ todayView = 'main'; window.scrollTo(0,0); renderToday(); }
   else if(/^pl-/.test(act)) plAct(act, btn);
+  else if(/^ie-/.test(act)) ieAct(act, btn);
   else if(/^mb-/.test(act)) mbAct(act, btn);
   else if(act==='yg-done'){
     const h = wkHabit();
@@ -6130,7 +6267,7 @@ document.addEventListener('click', function(e){
   else if(act==='en-speak-t'){ engSpeak(btn.getAttribute('data-t') || '', btn.getAttribute('data-slow') === '1'); }
   else if(act==='crs-open'){ crsOpen(false); }
   else if(act==='crs-do2'){ crsOpen(true); }
-  else if(act==='crs-home'){ enMicReset(); crsStopListen(); en = null; window.scrollTo(0, 0); renderEnglish(); }
+  else if(act==='crs-home'){ enMicReset(); crsStopListen(); engHush(); en = null; window.scrollTo(0, 0); renderEnglish(); }
   else if(act==='crs-next'){
     const k = crsCur();
     if(!k) return;
@@ -6188,6 +6325,9 @@ document.addEventListener('click', function(e){
   else if(act==='crs-rec'){ crsStopListen(); enMicStart(120000); crsListen(); }
   else if(act==='crs-rec-stop'){ crsStopListen(); enMicStop(); }
   else if(act==='crs-analyse'){ if(!(en && en.crs && en.crs.review)) crsAnalyse(); }
+  else if(act==='crs-play'){ const k = crsCur(); if(k){ const st = k.st.t === 'listen' ? k.st : crsSource(k.l, k.cr); if(st && st.t === 'listen') crsPlay(st); } }
+  else if(act==='crs-stop'){ engHush(); }
+  else if(act==='crs-script'){ const k = crsCur(); if(k){ crsAns(k.cr.lid, k.cr.part, k.cr.step).text = true; save(); renderEnglish(); } }
   else if(act==='crs-model'){ const k = crsCur(); if(k){ crsAns(k.cr.lid, k.cr.part, k.cr.step).model = true; save(); renderEnglish(); } }
   else if(act==='crs-copy'){ crsCopy(); }
   else if(act==='crs-roulette'){ crsStopListen(); state.enView = 'speak'; save(); window.scrollTo(0, 0); renderEnglish(); }
