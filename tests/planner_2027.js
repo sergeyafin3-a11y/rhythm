@@ -9,7 +9,7 @@ function check(c, m){ if(!c) fails.push(m); }
 const m = /\/\* plan:pure \*\/([\s\S]*?)\/\* plan:end \*\//.exec(html);
 check(!!m, 'no pure logic between /* plan:pure */ and /* plan:end */');
 if(m){
-  const P = new Function(m[1] + '; return {plNew:plNew, plEnsure:plEnsure, plProgress:plProgress, plQuarter:plQuarter, plNext:plNext, plToggleFocus:plToggleFocus, plImport:plImport, plLastSunday:plLastSunday, plWheel:plWheel, PL_AREAS:PL_AREAS};')();
+  const P = new Function(m[1] + '; return {plNew:plNew, plEnsure:plEnsure, plProgress:plProgress, plQuarter:plQuarter, plNext:plNext, plToggleFocus:plToggleFocus, plImport:plImport, plLastSunday:plLastSunday, plWheel:plWheel, PL_AREAS:PL_AREAS, plEditWeek:plEditWeek, plSavingsDue:plSavingsDue, plClosed:plClosed, plFocusFits:plFocusFits};')();
   const empty = P.plNew();
   check(empty.goals.length === 0 && Object.keys(empty.targets).length === 0, 'the app ships with no goals and no numbers: the plan comes from a file');
   check(P.PL_AREAS.length === 8, 'the balance wheel has eight areas');
@@ -42,6 +42,29 @@ if(m){
   check(P.plToggleFocus(gs, 'f1') === true && !gs[0].focus && P.plToggleFocus(gs, 'f5') === true, 'taking a star off frees a place');
   check(P.plLastSunday('2027-01-31') && !P.plLastSunday('2027-01-24') && !P.plLastSunday('2027-02-01'), 'the last Sunday of a month');
   check(P.plWheel([10, 10, 10, 10, 10, 10, 10, 10], 100, 80).split(' ').length === 8, 'the wheel has a point per area');
+  // review findings
+  check(P.plEditWeek('2027-01-03') === '2027-01-04' && P.plEditWeek('2027-01-04') === '2027-01-04' && P.plEditWeek('2027-01-09') === '2027-01-04', 'on Sunday the three things are written for the week ahead');
+  check(P.plQuarter('2026-12-30') === 1 && P.plQuarter('2028-05-01') === 0, 'quarters are those of 2027: earlier things open it, later ones are not in it');
+  const sd = function(k){ return P.plSavingsDue(1000, k); };
+  check(sd('2026-12-24').sum === 250 && sd('2026-12-24').q === 1 && sd('2027-05-01').sum === 500 && sd('2028-01-01').sum === 1000, 'the savings milestone follows the year of the plan: ' + JSON.stringify(sd('2026-12-24')));
+  const p2 = P.plNew();
+  P.plImport(p2, file);
+  p2.goals[0].title = 'My wording'; p2.goals[0].edited = true;
+  p2.goals[0].steps[0].due = '2027-05-05'; p2.goals[0].steps[0].edited = true;
+  p2.gone = {a2:true, b:true};
+  p2.goals[0].steps.splice(1, 1); p2.goals.splice(1, 1);
+  P.plImport(p2, file);
+  check(p2.goals[0].title === 'My wording' && p2.goals[0].steps[0].due === '2027-05-05', 'loading again keeps what she changed');
+  check(p2.goals[0].steps.length === 1 && !p2.goals.some(function(g){ return g.id === 'b'; }), 'and what she deleted stays deleted');
+  const p3 = P.plNew();
+  P.plImport(p3, {format:'rhythm-plan', goals:[{id:'цель-1', title:'one', steps:[{id:'s', title:'x'}, {id:'s', title:'y'}]}, {id:'дом-1', title:'two'}, {id:'дом-1', title:'three'}]});
+  check(p3.goals.length === 3 && new Set(p3.goals.map(function(g){ return g.id; })).size === 3, 'no two goals share an id: ' + p3.goals.map(function(g){ return g.id; }).join());
+  check(p3.goals[0].steps[0].id !== p3.goals[0].steps[1].id, 'nor two steps');
+  const paused = [1, 2, 3, 4, 5].map(function(i){ return {id:'p' + i, due:'2027-03-0' + i, steps:[], focus:i < 5, status:i === 1 ? 'paused' : 'todo'}; });
+  check(P.plToggleFocus(paused, 'p5') === true, 'a paused goal does not take a star slot');
+  check(P.plFocusFits(paused, {due:'2027-03-09'}) === false, 'four other stars in the quarter leave no room');
+  const bk = {title:'t', ideas:'i', question:'q', retold:true, discussed:true, date:'2027-02-01'};
+  check(P.plClosed(bk) && !P.plClosed(Object.assign({}, bk, {question:''})), 'a book needs its question too');
 }
 // the Winter Arc is gone, the habit week it held stays
 check(!/arc-card|arcTodayCard|renderArc\b|renderArcReview|arcEnsure|ARC_HABITS|Winter Arc/.test(html), 'nothing of the Winter Arc is left on screen or in code');
@@ -51,5 +74,9 @@ const body = function(n){ const i = html.indexOf('function ' + n + '('); const j
 check(/planCard\(\)/.test(body('renderToday')) && /todayView === 'plan'/.test(body('renderToday')), 'the planner opens from Today');
 check(/type="file"/.test(html) && /FileReader/.test(html), 'the plan can be loaded from a file');
 check(/esc\(g\.title\)/.test(html) && /esc\(s\.title\)|esc\(x\.step\.title\)/.test(html), 'text from a file is escaped');
+check(/if\(n && !selDay\) html \+= '<button class="td-arch-btn" data-act="wk-open"/.test(html), 'the habit week opens from today only, not from a past day');
+check(/plDraft/.test(body('plTrackView')) && /data-pl-draft/.test(html), 'a half-typed tracker number survives a redraw');
+check(/Last month you planned/.test(html), 'the note written at the month\'s end is still there when the month starts');
+check(/your planner/.test((html.split("act==='reset'")[1] || '').slice(0, 300)), 'start over says it takes the planner too');
 if(fails.length) throw new Error('FAIL:\n  ' + fails.join('\n  '));
 console.log('OK: the 2027 planner');

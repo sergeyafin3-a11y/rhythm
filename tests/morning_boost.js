@@ -67,5 +67,9 @@ const ui = (/\/\* ---------- Morning boost[\s\S]*?\/\* ---------- Storage ------
 check(ui && !/speechSynthesis|engSpeak/.test(ui), 'no voice outside English');
 check(!/streak|badge|points/i.test(ui), 'no streaks, badges or points');
 
+// review findings
+check(/e\.target\.id === 'mbGood' && mb\) mb\.good = e\.target\.value/.test(html), 'what she types survives a redraw');
+check(/act === 'mb-next'\)\{ if\(Date\.now\(\) - \(mb\.at \|\| 0\) < 500\) return;/.test(html), 'a double tap does not jump over the next step');
+check(/textContent = 'Next →'/.test(body('mbTick')), 'after the minute the way on is not called skipping');
 if(fails.length) throw new Error('FAIL:\n  ' + fails.join('\n  '));
 console.log('OK: morning boost');
