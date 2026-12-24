@@ -18,6 +18,7 @@ check(/rel="apple-touch-icon" href="icon-180\.png\?v=bloom"/.test(html), 'the iP
 check(/const CACHE = 'ritm-v(1[4-9]|[2-9]\d)'/.test(sw), 'the offline cache is bumped');
 // the name changes, the drawer the data lives in does not
 check(/'ritm\.v1'/.test(html), 'saved data stays under the same key');
+check(/SHELL = \[[^\]]*'\.\/icon-180\.png\?v=bloom'/.test(sw), 'the icon the page asks for is kept for offline');
 
 // the icon: a flower on a light sky, golden at the heart
 function pixel(file, fx, fy){

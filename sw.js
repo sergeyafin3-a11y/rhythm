@@ -6,7 +6,7 @@
    left entirely to the browser: intercepting them bought nothing and risked
    serving back opaque responses that never render. */
 const CACHE = 'ritm-v14';
-const SHELL = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
+const SHELL = ['./', './index.html', './manifest.json', './icon-180.png?v=bloom', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
