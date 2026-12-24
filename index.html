@@ -1583,6 +1583,7 @@ html[data-skin="bloom"]::before{ content:''; position:fixed; inset:0; z-index:-1
 [data-skin="bloom"] .lvl-bar i, [data-skin="bloom"] .pbar i{ background:linear-gradient(90deg, #6E92E8, #E0638F); }
 [data-skin="bloom"] .sheet{ background:var(--surface); }
 /* bloom:end */
+.gym-minus:disabled{ opacity:.3; }
 </style>
 </head>
 <body>
@@ -3731,7 +3732,7 @@ function gymCard(){
   const k = today(), days = state.gym || (state.gym = {}), here = gymDay(days, k);
   return '<section class="gym-card"><div class="gym-num"><b class="num">'+gymYear(days, k.slice(0, 4))+'</b><span>workouts in '+k.slice(0, 4)+'</span></div>'+
     '<div class="gym-side"><p>'+(selDay ? 'That day' : 'Today')+': <b>'+here+'</b> · week '+gymWeek(days, k)+' · month '+gymMonth(days, k.slice(0, 7))+'</p>'+
-    '<div class="gym-btns">'+(here ? '<button class="btn btn-sm gym-minus" data-act="gym-sub" aria-label="Remove one workout">−</button>' : '')+
+    '<div class="gym-btns">'+'<button class="btn btn-sm gym-minus" data-act="gym-sub" aria-label="Remove one workout"'+(here ? '' : ' disabled')+'>−</button>'+
     '<button class="btn btn-primary gym-plus" data-act="gym-add">+ Workout</button></div></div></section>';
 }
 /* one habit on the Today list; a habit with chosen days says which */

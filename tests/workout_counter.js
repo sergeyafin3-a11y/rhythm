@@ -33,5 +33,6 @@ if(m && card){
   let out = ''; try{ out = run({}, function(){ return '2027-01-04'; }, null); }catch(e){ out = 'threw ' + e; }
   check(/workouts in 2027/.test(out), 'the card draws without saved workouts: ' + out.slice(0, 80));
 } else check(false, 'gymCard not found');
+check(/aria-label="Remove one workout"'\+\(here \? '' : ' disabled'\)/.test(html), 'the minus is always there, so plus does not move under the finger');
 if(fails.length) throw new Error('FAIL:\n  ' + fails.join('\n  '));
 console.log('OK: the workout counter');
