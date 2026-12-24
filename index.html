@@ -3157,7 +3157,7 @@ const PL_AREAS = [
 ];
 const PL_STATUS = [['todo', 'Not started'], ['doing', 'In progress'], ['done', 'Done'], ['paused', 'Paused']];
 const PL_FOCUS_MAX = 4;
-function plNew(){ return {goals:[], targets:{}, weeks:{}, months:{}, wheels:[], books:[], savings:[], weights:[], fillers:[]}; }
+function plNew(){ return {goals:[], targets:{}, weeks:{}, months:{}, wheels:[], books:[], savings:[], weights:[], fillers:[], gone:{}}; }
 function plEnsure(st){
   const fresh = plNew();
   if(!st.plan) st.plan = fresh;
@@ -3174,7 +3174,30 @@ function plAll(goals){
   goals.forEach(function(g){ if(g.status === 'paused') return; const p = plProgress(g); total += p.total; done += g.status === 'done' ? p.total : p.done; });
   return {done:done, total:total, pct:total ? Math.round(done / total * 100) : 0};
 }
-function plQuarter(date){ return date ? Math.floor((Number(String(date).slice(5, 7)) - 1) / 3) + 1 : 0; }
+/* the quarter of the plan's year: what is earlier opens it, what is later is not in it */
+const PL_YEAR = '2027';
+function plQuarter(date){
+  if(!date) return 0;
+  const y = String(date).slice(0, 4);
+  return y < PL_YEAR ? 1 : y > PL_YEAR ? 0 : Math.floor((Number(String(date).slice(5, 7)) - 1) / 3) + 1;
+}
+/* where the savings should be by the end of the current quarter of the plan */
+function plSavingsDue(target, key){
+  const q = String(key).slice(0, 4) > PL_YEAR ? 4 : plQuarter(key);
+  return {q:q, sum:Math.round(target * q / 4)};
+}
+/* the week the «three things» are written for: on Sunday it is the week ahead */
+function plEditWeek(key){
+  const p = String(key).split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2])), day = d.getUTCDay();
+  d.setUTCDate(d.getUTCDate() + (day === 0 ? 1 : 1 - day));
+  return d.toISOString().slice(0, 10);
+}
+function plClosed(b){ return !!(b.ideas && b.question && b.retold && b.discussed && b.date); }
+/* is there room for this goal's star in its quarter? */
+function plFocusFits(goals, g){
+  const q = plQuarter(g.due);
+  return goals.filter(function(x){ return x !== g && x.focus && x.status !== 'done' && x.status !== 'paused' && plQuarter(x.due) === q; }).length < PL_FOCUS_MAX;
+}
 function plByDate(a, b){ return String(a || '9999').localeCompare(String(b || '9999')); }
 /* one next step for each open goal, the soonest first; a starred goal wins a tie */
 function plNext(goals, n){
@@ -3191,31 +3214,44 @@ function plToggleFocus(goals, id){
   const g = goals.find(function(x){ return x.id === id; });
   if(!g) return false;
   if(g.focus){ g.focus = false; return true; }
-  const q = plQuarter(g.due);
-  if(goals.filter(function(x){ return x.focus && x.status !== 'done' && plQuarter(x.due) === q; }).length >= PL_FOCUS_MAX) return false;
+  if(!plFocusFits(goals, g)) return false;
   g.focus = true; return true;
 }
 function plText(v, max){ return String(v == null ? '' : v).slice(0, max || 400); }
 function plDate(v){ return /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : ''; }
 /* loading a plan file: goals are matched by id, so what is ticked stays ticked; the count, or null for a wrong file */
+function plId(v, fallback, used){
+  const base = plText(v || fallback, 60).replace(/[^\p{L}\p{N}_-]/gu, '') || fallback;
+  let id = base, n = 1;
+  while(used[id]) id = base + '-' + (++n);
+  used[id] = true;
+  return id;
+}
 function plImport(plan, data){
   if(!data || data.format !== 'rhythm-plan' || !Array.isArray(data.goals)) return null;
+  if(!plan.gone) plan.gone = {};
   let n = 0;
+  const goalIds = {}, stepIds = {};
   data.goals.forEach(function(g, gi){
     if(!g || !g.title) return;
-    const id = plText(g.id || 'g' + gi, 60).replace(/[^\w-]/g, '') || 'g' + gi;
+    const id = plId(g.id, 'g' + gi, goalIds);
+    if(plan.gone[id]) return;
     const old = plan.goals.find(function(x){ return x.id === id; });
     const area = PL_AREAS.some(function(a){ return a[0] === g.area; }) ? g.area : 'home';
-    const steps = (Array.isArray(g.steps) ? g.steps : []).filter(function(s){ return s && s.title; }).map(function(s, si){
-      const sid = plText(s.id || id + '-' + si, 60).replace(/[^\w-]/g, '') || id + '-' + si;
+    const steps = [];
+    (Array.isArray(g.steps) ? g.steps : []).forEach(function(s, si){
+      if(!s || !s.title) return;
+      const sid = plId(s.id, id + '-' + si, stepIds);
+      if(plan.gone[sid]) return;
       const was = old && old.steps.find(function(x){ return x.id === sid; });
-      return {id:sid, title:plText(s.title), due:plDate(s.due), done:was ? was.done : !!s.done};
+      steps.push(was && was.edited ? was : {id:sid, title:plText(s.title), due:plDate(s.due), done:was ? was.done : !!s.done});
     });
     /* steps she added by hand to this goal stay */
     if(old) old.steps.forEach(function(s){ if(s.own && !steps.some(function(x){ return x.id === s.id; })) steps.push(s); });
     const next = {id:id, area:area, title:plText(g.title, 160), done_when:plText(g.done_when), note:plText(g.note, 800), due:plDate(g.due),
       tracker:['savings', 'weight', 'books', 'speech'].indexOf(g.tracker) >= 0 ? g.tracker : '',
       status:old ? old.status : 'todo', focus:old ? old.focus : false, steps:steps};
+    if(old && old.edited){ ['area', 'title', 'done_when', 'note', 'due'].forEach(function(k){ next[k] = old[k]; }); next.edited = true; }
     if(old) plan.goals[plan.goals.indexOf(old)] = next; else plan.goals.push(next);
     n++;
   });
@@ -3237,7 +3273,7 @@ function plWheel(scores, c, r){
 }
 /* plan:end */
 
-let plTab = 'now', plOpen = {}, plWheelDraft = null;
+let plTab = 'now', plOpen = {}, plWheelDraft = null, plDraft = {};
 function plState(){ return plEnsure(state); }
 function plArea(k){ return PL_AREAS.find(function(a){ return a[0] === k; }) || PL_AREAS[7]; }
 function plLang(s){ return /[а-яё]/i.test(String(s)) ? ' lang="ru"' : ''; }
@@ -3286,16 +3322,18 @@ function renderPlan(){
   view.innerHTML = h;
 }
 function plNowView(p){
-  const next = plNext(p.goals, 5), all = plAll(p.goals), mon = mondayOf(today()), week = p.weeks[mon] || [];
+  const next = plNext(p.goals, 5), all = plAll(p.goals), mon = plEditWeek(today()), week = p.weeks[mon] || [];
+  const ahead = mon > today(), planned = plMonthNote(p);
   let h = '';
   if(!p.goals.length) return '<div class="empty"><div style="font-size:40px">🎯</div><p>Nothing here yet.<br>Load your plan file, or add your first goal.</p><button class="btn btn-primary" data-act="pl-load">Load my plan</button> <button class="btn" data-act="pl-goal">+ Add a goal</button></div>';
   h += '<section class="wq-card"><p class="eyebrow">Your year so far</p><h3>'+all.pct+'% · '+all.done+' of '+all.total+' steps</h3><span class="pbar"><i style="width:'+all.pct+'%"></i></span></section>';
   h += '<div class="section-head"><p class="eyebrow">Next small steps</p></div>'+(next.length ? next.map(function(x){ return plStepRow(x.goal, x.step, true); }).join('') : '<p class="fd-sub">Every step is ticked ✨</p>');
-  h += '<div class="section-head"><p class="eyebrow">Three things this week</p></div>';
+  if(planned) h += '<section class="wq-card"><p class="eyebrow">Last month you planned</p><p class="y27-note"'+plLang(planned)+'>'+esc(planned)+'</p></section>';
+  h += '<div class="section-head"><p class="eyebrow">'+(ahead ? 'Three things for next week' : 'Three things this week')+'</p></div>';
   for(let i = 0; i < 3; i++){
     const x = week[i] || {t:'', done:false};
-    h += '<div class="y27-step'+(x.done ? ' done' : '')+'"><button class="y27-tick" data-act="pl-week" data-i="'+i+'" aria-pressed="'+(x.done ? 'true' : 'false')+'" aria-label="Done">'+(x.done ? '✓' : '')+'</button>'+
-      '<input type="text" class="y27-in" data-pl-week="'+i+'" maxlength="140" placeholder="Thing '+(i + 1)+'" value="'+esc(x.t)+'"></div>';
+    h += '<div class="y27-step'+(x.done ? ' done' : '')+'"><button class="y27-tick" data-act="pl-week" data-w="'+mon+'" data-i="'+i+'" aria-pressed="'+(x.done ? 'true' : 'false')+'" aria-label="Done">'+(x.done ? '✓' : '')+'</button>'+
+      '<input type="text" class="y27-in" data-w="'+mon+'" data-pl-week="'+i+'" maxlength="140" placeholder="Thing '+(i + 1)+'" value="'+esc(x.t)+'"></div>';
   }
   return h + '<p class="fd-sub">Dates here are soft. If a week goes wrong, move the date and carry on.</p>';
 }
@@ -3325,24 +3363,31 @@ function plGoalsView(p){
 }
 function plYearView(p){
   const names = ['January – March', 'April – June', 'July – September', 'October – December'];
-  let h = '<p class="fd-sub">Star up to '+PL_FOCUS_MAX+' goals in a quarter: those are the ones that matter most then.</p>';
+  let h = '<p class="fd-sub">Star up to '+PL_FOCUS_MAX+' goals that end in a quarter: those are the ones that matter most then.</p>';
   for(let q = 1; q <= 4; q++){
     const goals = p.goals.filter(function(g){ return g.status !== 'paused' && (plQuarter(g.due) === q || (g.steps || []).some(function(s){ return plQuarter(s.due) === q; })); })
-      .sort(function(a, b){ return (b.focus ? 1 : 0) - (a.focus ? 1 : 0) || plByDate(a.due, b.due); });
+      .sort(function(a, b){ return (b.focus && plQuarter(b.due) === q ? 1 : 0) - (a.focus && plQuarter(a.due) === q ? 1 : 0) || plByDate(a.due, b.due); });
     h += '<div class="section-head"><p class="eyebrow">Q'+q+' · '+names[q - 1]+'</p></div>';
     h += goals.length ? goals.map(function(g){
       const steps = (g.steps || []).filter(function(s){ return plQuarter(s.due) === q; });
       return '<article class="y27-goal"><div class="y27-ghead"><span class="y27-gtitle"><b'+plLang(g.title)+'>'+plArea(g.area)[1]+' '+esc(g.title)+'</b></span>'+
-        '<button class="y27-star" data-act="pl-focus" data-g="'+esc(g.id)+'" aria-pressed="'+(g.focus ? 'true' : 'false')+'" aria-label="Focus this quarter">'+(g.focus ? '★' : '☆')+'</button></div>'+
+        (plQuarter(g.due) === q ? '<button class="y27-star" data-act="pl-focus" data-g="'+esc(g.id)+'" aria-pressed="'+(g.focus ? 'true' : 'false')+'" aria-label="Focus this quarter">'+(g.focus ? '★' : '☆')+'</button>' : '')+'</div>'+
         steps.map(function(s){ return plStepRow(g, s, false); }).join('')+'</article>';
     }).join('') : '<p class="fd-sub">Nothing planned.</p>';
   }
   return h;
 }
 const PL_MONTH_CHECKS = [['ticks', 'Tick what got done'], ['numbers', 'Write down the numbers in Trackers'], ['papers', 'Check where each document stands'], ['books', 'Books: where am I?'], ['next', 'Choose next month’s goals']];
+function plMonthNote(p){
+  const y = Number(today().slice(0, 4)), m = Number(today().slice(5, 7));
+  const key = m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0');
+  return (p.months[key] && p.months[key].note) || '';
+}
 function plReviewView(p){
   const m = today().slice(0, 7), rec = p.months[m] || {checks:{}, note:''};
-  return '<section class="wq-card"><p class="eyebrow">Every Sunday · 10 minutes</p><h3>Write down 3 main things for the week</h3><button class="btn btn-full" data-act="pl-tab" data-t="now">Open this week</button></section>'+
+  const planned = plMonthNote(p);
+  return (planned ? '<section class="wq-card"><p class="eyebrow">Last month you planned</p><p class="y27-note"'+plLang(planned)+'>'+esc(planned)+'</p></section>' : '')+
+    '<section class="wq-card"><p class="eyebrow">Every Sunday · 10 minutes</p><h3>Write down 3 main things for the week</h3><button class="btn btn-full" data-act="pl-tab" data-t="now">Open this week</button></section>'+
     '<section class="wq-card"><p class="eyebrow">Last Sunday of the month · 30 minutes</p><h3>'+MONTHS[Number(m.slice(5)) - 1]+'</h3>'+
     PL_MONTH_CHECKS.map(function(c){
       const on = !!rec.checks[c[0]];
@@ -3359,27 +3404,27 @@ function plTrackView(p){
   /* savings: the latest balance against the target */
   const sv = p.savings.slice().sort(function(a, b){ return plByDate(a.date, b.date); }), bal = sv.length ? sv[sv.length - 1].v : 0;
   h += '<section class="wq-card"><p class="eyebrow">💰 Savings</p><h3>'+plNum(bal)+cur+(t.savings ? ' of '+plNum(t.savings) : '')+'</h3>'+
-    (t.savings ? '<span class="pbar"><i style="width:'+Math.min(100, Math.round(bal / t.savings * 100))+'%"></i></span><p class="fd-sub">By the end of this quarter: '+plNum(Math.round(t.savings * plQuarter(today()) / 4))+cur+'.</p>' : '')+
-    '<div class="y27-add"><input type="number" inputmode="decimal" class="y27-in" id="plSav" placeholder="Balance today"><button class="btn btn-sm" data-act="pl-add" data-k="savings">Save</button></div>'+
+    (t.savings ? '<span class="pbar"><i style="width:'+Math.min(100, Math.round(bal / t.savings * 100))+'%"></i></span><p class="fd-sub">By the end of Q'+plSavingsDue(t.savings, today()).q+' '+PL_YEAR+': '+plNum(plSavingsDue(t.savings, today()).sum)+cur+'.</p>' : '')+
+    '<div class="y27-add"><input type="number" inputmode="decimal" class="y27-in" id="plSav" data-pl-draft="plSav" value="'+esc(plDraft.plSav || '')+'" placeholder="Balance today"><button class="btn btn-sm" data-act="pl-add" data-k="savings">Save</button></div>'+
     p.savings.map(function(r, i){ return plTrackRow('savings', i, dayShort(r.date)+' · '+plNum(r.v)+cur); }).join('')+'</section>';
   /* weight, only while its goal is on */
   if(!plPaused(p, 'weight')){
     const w = p.weights, diff = w.length > 1 ? Math.round((w[w.length - 1].v - w[0].v) * 10) / 10 : 0;
     h += '<section class="wq-card"><p class="eyebrow">⚖️ Weight, once a month</p><h3>'+(w.length ? w[w.length - 1].v+' kg'+(w.length > 1 ? ' · '+(diff > 0 ? '+' : '')+diff+' since the start' : ' · start') : 'Write the starting number')+'</h3>'+
       (t.weight ? '<p class="fd-sub">The aim: '+t.weight+' kg.</p>' : '')+
-      '<div class="y27-add"><input type="number" inputmode="decimal" step="0.1" class="y27-in" id="plKg" placeholder="kg"><button class="btn btn-sm" data-act="pl-add" data-k="weights">Save</button></div>'+
+      '<div class="y27-add"><input type="number" inputmode="decimal" step="0.1" class="y27-in" id="plKg" data-pl-draft="plKg" value="'+esc(plDraft.plKg || '')+'" placeholder="kg"><button class="btn btn-sm" data-act="pl-add" data-k="weights">Save</button></div>'+
       w.map(function(r, i){ return plTrackRow('weights', i, dayShort(r.date)+' · '+r.v+' kg'); }).join('')+'</section>';
   }
   /* books */
-  h += '<section class="wq-card"><p class="eyebrow">📚 Books</p><h3>'+p.books.filter(function(b){ return b.retold && b.discussed && b.ideas && b.date; }).length+(t.books ? ' of '+t.books : '')+' closed</h3>'+
+  h += '<section class="wq-card"><p class="eyebrow">📚 Books</p><h3>'+p.books.filter(plClosed).length+(t.books ? ' of '+t.books : '')+' closed</h3>'+
     '<p class="fd-sub">A book is closed when it is finished, you wrote 3 ideas and 1 question, retold it aloud for 2 minutes and talked it over.</p>'+
-    p.books.map(function(b, i){ return '<button class="y27-row y27-book" data-act="pl-book" data-i="'+i+'"><span'+plLang(b.title)+'>'+esc(b.title)+(b.rating ? ' · '+'★'.repeat(b.rating) : '')+'</span><span>'+(b.retold && b.discussed && b.ideas && b.date ? '✓' : 'open →')+'</span></button>'; }).join('')+
+    p.books.map(function(b, i){ return '<button class="y27-row y27-book" data-act="pl-book" data-i="'+i+'"><span'+plLang(b.title)+'>'+esc(b.title)+(b.rating ? ' · '+'★'.repeat(b.rating) : '')+'</span><span>'+(plClosed(b) ? '✓' : 'open →')+'</span></button>'; }).join('')+
     '<button class="btn btn-sm" data-act="pl-book">+ Book</button></section>';
   /* speech: fillers in a two-minute recording, once a month */
   const f = p.fillers, now = f.length ? f[f.length - 1].v : null;
   h += '<section class="wq-card"><p class="eyebrow">🎙 Speech: fillers in a 2-minute recording</p><h3>'+(f.length ? now+' now · '+f[0].v+' at the start' : 'Record 2 minutes, count the “um”s')+'</h3>'+
     (f.length > 1 ? '<p class="fd-sub">The aim is half of the start: '+Math.floor(f[0].v / 2)+'.'+(now <= f[0].v / 2 ? ' You are there ✨' : '')+'</p>' : '')+
-    '<div class="y27-add"><input type="number" inputmode="numeric" class="y27-in" id="plFill" placeholder="How many"><button class="btn btn-sm" data-act="pl-add" data-k="fillers">Save</button></div>'+
+    '<div class="y27-add"><input type="number" inputmode="numeric" class="y27-in" id="plFill" data-pl-draft="plFill" value="'+esc(plDraft.plFill || '')+'" placeholder="How many"><button class="btn btn-sm" data-act="pl-add" data-k="fillers">Save</button></div>'+
     f.map(function(r, i){ return plTrackRow('fillers', i, dayShort(r.date)+' · '+r.v); }).join('')+'</section>';
   /* the balance wheel */
   const last = p.wheels[p.wheels.length - 1], draft = plWheelDraft || (plWheelDraft = last ? last.v.slice() : PL_AREAS.map(function(){ return 5; }));
@@ -3467,7 +3512,7 @@ function plAct(act, btn){
     redraw();
   }
   else if(act === 'pl-week'){
-    const mon = mondayOf(today()), i = +btn.getAttribute('data-i'), w = p.weeks[mon];
+    const mon = btn.getAttribute('data-w') || mondayOf(today()), i = +btn.getAttribute('data-i'), w = p.weeks[mon];
     if(!w || !w[i] || !w[i].t){ toast('Write the thing first'); return; }
     w[i].done = !w[i].done; if(w[i].done) plCheer(false); redraw();
   }
@@ -3482,32 +3527,32 @@ function plAct(act, btn){
     const title = val('plgT');
     if(!title){ toast('Give it a name'); return; }
     const rec = {title:title, area:val('plgA'), status:val('plgS'), due:val('plgD'), done_when:val('plgW'), note:val('plgN')};
-    if(g) Object.assign(g, rec);
+    if(g){ Object.assign(g, rec); g.edited = true; if(g.focus && !plFocusFits(p.goals, g)){ g.focus = false; toast('Star taken off: that quarter is full'); } }
     else { const id = 'g' + Date.now().toString(36); p.goals.push(Object.assign({id:id, steps:[], focus:false, tracker:''}, rec)); plOpen[id] = true; plTab = 'goals'; }
     closeSheet(); redraw();
   }
   else if(act === 'pl-del-goal'){
     if(!g || !confirm('Delete this goal and its steps?')) return;
-    p.goals = p.goals.filter(function(x){ return x !== g; }); closeSheet(); redraw();
+    p.gone[g.id] = true; p.goals = p.goals.filter(function(x){ return x !== g; }); closeSheet(); redraw();
   }
   else if(act === 'pl-edit-step') sheetStep(gid, sid);
   else if(act === 'pl-save-step'){
     const title = val('plsT');
     if(!g || !title){ toast('Write the step'); return; }
     const s = g.steps.find(function(x){ return x.id === sid; });
-    if(s){ s.title = title; s.due = val('plsD'); }
+    if(s){ s.title = title; s.due = val('plsD'); s.edited = true; }
     else { g.steps.push({id:'s' + Date.now().toString(36), title:title, due:val('plsD'), done:false, own:true}); if(g.status === 'done') g.status = 'doing'; }
     closeSheet(); redraw();
   }
   else if(act === 'pl-del-step'){
     if(!g || !confirm('Delete this step?')) return;
-    g.steps = g.steps.filter(function(x){ return x.id !== sid; }); closeSheet(); redraw();
+    p.gone[sid] = true; g.steps = g.steps.filter(function(x){ return x.id !== sid; }); closeSheet(); redraw();
   }
   else if(act === 'pl-add'){
     const k = btn.getAttribute('data-k'), raw = val(k === 'savings' ? 'plSav' : k === 'weights' ? 'plKg' : 'plFill').replace(',', '.'), v = Number(raw);
     if(!raw || !isFinite(v) || v < 0){ toast('Type a number first'); return; }
     p[k] = p[k].filter(function(r){ return r.date !== today(); }).concat([{date:today(), v:v}]).sort(function(a, b){ return plByDate(a.date, b.date); });
-    redraw(); toast('Saved');
+    delete plDraft[k === 'savings' ? 'plSav' : k === 'weights' ? 'plKg' : 'plFill']; redraw(); toast('Saved');
   }
   else if(act === 'pl-del-row'){
     const k = btn.getAttribute('data-k'), i = +btn.getAttribute('data-i');
@@ -3541,8 +3586,9 @@ function plAct(act, btn){
 }
 /* typing in the planner saves itself */
 function plInput(el){
-  if(el.hasAttribute('data-pl-week')){
-    const p = plState(), mon = mondayOf(today()), i = +el.getAttribute('data-pl-week');
+  if(el.hasAttribute('data-pl-draft')) plDraft[el.getAttribute('data-pl-draft')] = el.value;
+  else if(el.hasAttribute('data-pl-week')){
+    const p = plState(), mon = el.getAttribute('data-w') || plEditWeek(today()), i = +el.getAttribute('data-pl-week');
     const w = p.weeks[mon] || (p.weeks[mon] = [{t:'', done:false}, {t:'', done:false}, {t:'', done:false}]);
     w[i].t = el.value; save();
   } else if(el.hasAttribute('data-pl-note')){
@@ -4118,7 +4164,7 @@ function renderToday(){
     if(!on.length) html += '<div class="section-head"><p class="eyebrow">Today</p><button class="btn btn-ghost btn-sm" data-act="new-habit">+ Add</button></div><p class="fd-sub" style="margin:0 2px 10px">Nothing is scheduled today. Rest, or open the list below.</p>';
     if(off.length) html += '<details class="rest-habits"'+(restOpen ? ' open' : '')+'><summary>Not scheduled today · '+off.length+'</summary><div class="list">'+off.map(habitCard).join('')+'</div></details>';
   }
-  if(n) html += '<button class="td-arch-btn" data-act="wk-open">📅 Habit week ›</button>';
+  if(n && !selDay) html += '<button class="td-arch-btn" data-act="wk-open">📅 Habit week ›</button>';
   view.innerHTML = html;
 }
 function plural(n,a,b){ return n === 1 ? a : b; }
@@ -6032,7 +6078,7 @@ document.addEventListener('click', function(e){
     }catch(err){ toast('Could not read that — check the text'); }
   }
   else if(act==='reset'){
-    if(!confirm('Delete every habit and check-in? This cannot be undone.')) return;
+    if(!confirm('Delete every habit, check-in, counter and your planner? This cannot be undone.')) return;
     engLeave(); en = null;
     const skin = state.skin; state = seed(); state.skin = skin; state.habits = []; state.practiceHabits = true; state.neckHabit = true;
     if(CRS) crsSync(crsState(), CRS.lessons);
@@ -6050,7 +6096,7 @@ document.addEventListener('input', function(e){
   if(e.target && e.target.id === 'libSearch'){ libQuery = e.target.value; paintLibList(); }
   if(e.target && e.target.id === 'tdQuick'){ todoDraft = e.target.value; }
   if(e.target && e.target.id === 'wqIn' && wq) wq.draft = e.target.value;
-  if(e.target && e.target.hasAttribute && (e.target.hasAttribute('data-pl-week') || e.target.hasAttribute('data-pl-note') || e.target.hasAttribute('data-pl-wheel'))) plInput(e.target);
+  if(e.target && e.target.hasAttribute && (e.target.hasAttribute('data-pl-week') || e.target.hasAttribute('data-pl-note') || e.target.hasAttribute('data-pl-wheel') || e.target.hasAttribute('data-pl-draft'))) plInput(e.target);
 });
 document.addEventListener('keydown', function(e){
   if(e.key === 'Enter' && e.target && e.target.id === 'tdQuick'){
