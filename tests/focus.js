@@ -27,14 +27,14 @@ else {
     renderToday:function(){ if(env.todayView === 'focus') api.renderFocus(); else env.view.innerHTML = api.focusCard(); }
   };
   const make = function(){
-    return new Function('env', 'with(env){' + src + '; return {focusCard:focusCard, renderFocus:renderFocus, fcAct:fcAct, fcTick:fcTick, fcStop:fcStop, fcType:fcType, fcResume:fcResume, fcPhase:fcPhase, FC_MINUTES:FC_MINUTES};}')(env);
+    return new Function('env', 'with(env){' + src + '; return {focusCard:focusCard, renderFocus:renderFocus, focusAct:focusAct, focusTick:focusTick, focusStop:focusStop, focusType:focusType, focusResume:focusResume, focusPhase:focusPhase, FOCUS_MINUTES:FOCUS_MINUTES};}')(env);
   };
   let api = make();
   const btn = function(v){ return {getAttribute:function(){ return v == null ? null : String(v); }}; };
-  const act = function(a, v){ now += 600; api.fcAct(a, btn(v)); };
+  const act = function(a, v){ now += 600; api.focusAct(a, btn(v)); };
   const html0 = function(){ return env.view.innerHTML; };
 
-  check(JSON.stringify(api.FC_MINUTES) === '[10,15,25]', 'three lengths: 10, 15, 25');
+  check(JSON.stringify(api.FOCUS_MINUTES) === '[10,15,25]', 'three lengths: 10, 15, 25');
   check(/data-act="fc-open"/.test(api.focusCard()), 'the card opens Focus');
 
   act('fc-open');
@@ -45,7 +45,7 @@ else {
   act('fc-start');
   check(!env.state.focus.run && toasts.length === 1, 'nothing starts without the one thing written');
 
-  api.fcType('Read <one> chapter');
+  api.focusType('Read <one> chapter');
   api.renderFocus();
   check(/value="Read &lt;one> chapter"/.test(html0()), 'what she typed survives a redraw, safely');
   act('fc-min', 15);
@@ -58,7 +58,7 @@ else {
 
   /* the app was killed while the phone lay in another room */
   now += 5 * 60000; env.todayView = 'main'; api = make();
-  api.fcResume();
+  api.focusResume();
   check(env.todayView === 'focus', 'reopening the app lands back on the running Focus');
   api.renderFocus();
   check(/10:00/.test(html0()) || /9:59/.test(html0()), 'the clock counts from the start time, not from the reopening');
@@ -66,7 +66,7 @@ else {
   check(/in progress/i.test(api.focusCard()), 'the card says it is running');
 
   env.todayView = 'focus'; now += 11 * 60000;
-  api.fcTick();
+  api.focusTick();
   check(/Did you stay with it/.test(html0()) && /data-act="fc-stayed"/.test(html0()) && /data-act="fc-drifted"/.test(html0()), 'when the time is up it asks how it went');
   env.todayView = 'main';
   check(/How did it go/.test(api.focusCard()), 'the card asks too');
@@ -74,40 +74,52 @@ else {
   env.todayView = 'focus';
   act('fc-stayed');
   let f = env.state.focus;
-  check(!f.run && f.list.length === 1 && f.list[0].stayed === true && f.list[0].min === 15, 'the answer is noted: ' + JSON.stringify(f));
+  check(!f.run && f.log[day].length === 1 && f.log[day][0].stayed === true && f.log[day][0].min === 15, 'the answer is noted: ' + JSON.stringify(f));
   check(fired === 1, 'staying gets fireworks');
+  const stored = function(){ return JSON.parse(saved).focus; };
+  check(!stored().run && stored().log[day].length === 1, 'the answer is saved');
   check(/Read &lt;one> chapter/.test(html0()) && /15 min/.test(html0()), 'today\'s list shows it');
 
   /* finishing early, then drifting */
-  api.fcType('Email'); act('fc-min', 25); act('fc-start');
+  api.focusType('Email'); act('fc-min', 25); act('fc-start');
   now += 4 * 60000; act('fc-done');
   check(/Did you stay with it/.test(html0()), 'done early asks the same question');
-  api.fcAct('fc-drifted', btn());
+  check(stored().run.end === now, 'finishing early is saved');
+  check(/data-act="fc-cancel"[^>]*>Don.t count it/.test(html0()), 'there is a way out without answering');
+  api.focusAct('fc-drifted', btn());
   check(env.state.focus.run, 'a double tap does not answer the question by accident');
   act('fc-drifted');
   f = env.state.focus;
-  check(f.list.length === 2 && f.list[1].stayed === false && f.list[1].min === 4, 'the real minutes are noted: ' + JSON.stringify(f.list));
+  check(f.log[day].length === 2 && f.log[day][1].stayed === false && f.log[day][1].min === 4, 'the real minutes are noted: ' + JSON.stringify(f.log));
   check(fired === 1, 'no fireworks for drifting');
   act('fc-start');
-  api.fcType('Again'); act('fc-start');
+  api.focusType('Again'); act('fc-start');
   check(env.state.focus.run.min === 10, 'after drifting the shorter length is picked');
   act('fc-cancel');
-  check(!env.state.focus.run && env.state.focus.list.length === 2, 'cancel notes nothing');
+  check(!env.state.focus.run && env.state.focus.log[day].length === 2, 'cancel notes nothing');
+  check(!stored().run, 'cancel is saved');
 
   day = '2027-01-06';
   api.renderFocus();
   check(!/Email/.test(html0()), 'yesterday\'s list is not shown today');
-  api.fcType('New day'); act('fc-start'); now += 11 * 60000; api.renderFocus(); act('fc-stayed');
-  check(env.state.focus.list.length === 1, 'the list starts afresh each day');
+  api.focusType('New day'); act('fc-start'); now += 11 * 60000; api.renderFocus(); act('fc-stayed');
+  check(env.state.focus.log[day].length === 1 && env.state.focus.log['2027-01-05'].length === 2, 'each day has its own list and earlier days are kept');
 
   /* a run left unanswered overnight is dropped, not asked about */
-  api.fcType('Forgotten'); act('fc-start'); now += 8 * 3600000;
-  check(api.fcPhase(env.state.focus.run, now) === 'stale', 'a run many hours old is stale');
+  api.focusType('Forgotten'); act('fc-start'); now += 8 * 3600000;
+  check(api.focusPhase(env.state.focus.run, now) === 'stale', 'a run many hours old is stale');
   env.todayView = 'main';
   check(!/How did it go/.test(api.focusCard()), 'and the card does not nag about it');
-  env.todayView = 'main'; api.fcResume();
+  env.todayView = 'main'; api.focusResume();
   check(env.todayView === 'main', 'nor does the app jump to it');
 }
+
+/* one scope holds the whole app: a repeated name silently replaces the earlier function */
+const names = (html.match(/^function [A-Za-z0-9_$]+/gm) || []).map(function(x){ return x.slice(9); });
+const twice = names.filter(function(n, i){ return names.indexOf(n) !== i; });
+check(!twice.length, 'every function name is used once, repeated: ' + twice.join(', '));
+check(/e\.key === 'Enter' && e\.target && e\.target\.id === 'fcWhat'/.test(html), 'Return on the keyboard starts it');
+check(/id="fcWhat"[^>]*enterkeyhint="go"/.test(src), 'the keyboard shows Go');
 
 /* wiring */
 const body = function(name){ return (new RegExp('\nfunction ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}').exec(html) || [''])[0]; };
@@ -115,10 +127,10 @@ const today = body('renderToday');
 check(/todayView === 'focus'\) return renderFocus\(\)/.test(today), 'the Focus screen opens from Today');
 check(/selDay \? '' : focusCard\(\)/.test(today), 'the card shows only on the real today');
 check(today.indexOf('focusCard()') < today.indexOf('gymCard()'), 'the Focus card is near the top');
-check(/fcStop\(\)/.test(body('go')), 'leaving the tab stops the screen clock');
-check(/fcResume\(\)/.test(body('start')), 'a running Focus is picked up on launch');
-check(/\^fc-\/\.test\(act\)\) fcAct\(act, btn\)/.test(html), 'Focus buttons are handled');
-check(/e\.target\.id === 'fcWhat'\) fcType\(e\.target\.value\)/.test(html), 'typing is remembered');
+check(/focusStop\(\)/.test(body('go')), 'leaving the tab stops the screen clock');
+check(/focusResume\(\)/.test(body('start')), 'a running Focus is picked up on launch');
+check(/\^fc-\/\.test\(act\)\) focusAct\(act, btn\)/.test(html), 'Focus buttons are handled');
+check(/e\.target\.id === 'fcWhat'\) focusType\(e\.target\.value\)/.test(html), 'typing is remembered');
 check(src && !/speechSynthesis|engSpeak|streak|badge|points/i.test(src), 'no voice, streaks, badges or points');
 if(fails.length) throw new Error('FAIL:\n  ' + fails.join('\n  '));
 console.log('OK: focus');
